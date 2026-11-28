@@ -40,7 +40,7 @@ Timber can show a negative global-warming total because of biogenic carbon. The 
 - **The centre of the radar is the lowest impact in the set.** Closer to the centre is lower impact, among these products. It is not a score out of 100. On a profile the scale is peers with the same category, declared unit, and method. On a comparison the scale is the products on screen.
 - **Colour is reserved for meaning.** One series colour per product. Green is lower impact. Orange is higher impact. Glass surfaces stay neutral grey.
 - **Percent change divides by the absolute value of the base.** A negative global-warming total still points the right way. A zero base has no percentage.
-- **Dark is the default.** Light is the same panes in daylight. The choice is stored under `relative-theme`. Motion is a short fade and is skipped when the user prefers reduced motion.
+- **Dark is the default.** Light is the same panes in daylight. The choice is stored under `relative-theme`. Motion is a short fade, and the radar polygon eases into the new outline when an indicator is switched. Both skip when the user prefers reduced motion.
 - **Every figure is labelled fictional.**
 
 ## Screens and flows
@@ -56,7 +56,7 @@ Timber can show a negative global-warming total because of biogenic carbon. The 
 
 **Compare.** The header button opens "Select products to compare". The opened product stays the base and is pinned at the top of the list. Search, then three tabs — Own library, Public database, All — each with a count for the current query. Rows are checkboxes. The preview card follows hover and keyboard focus and shows the three headlines. The dialog allows one or two others. If the draft set differs in category, unit, or method, the same warning appears before you confirm. Confirm writes the URL and closes the dialog. Enter in the search field moves focus to the first row.
 
-**Comparison.** Heading, a sentence that either confirms a fair A1–A3 ranking or points at the warning, then an alert titled "These declarations are not a fair ranking" when category, declared unit, or method differs. One card per product, with a series dot and a Base badge on the first. Tiles of the active indicators: the base figure, then each other product's figure, percent, and "higher" or "lower". An overlaid radar, with toggles to turn indicators off (at least one stays on; turning one off removes it from the radar, the tiles, and the stage charts). Stage charts, one per active indicator. The header adds **Copy link** (clipboard, "Copied" for two seconds), **Export** (CSV named `relative-<ids>.csv`, one row per product per indicator, totals and A1–A3), and **Profile** (drops `with` and returns to the base).
+**Comparison.** Heading, a sentence that either confirms a fair A1–A3 ranking or points at the warning, then an alert titled "These declarations are not a fair ranking" when category, declared unit, or method differs. One card per product, with a series dot and a Base badge on the first. Tiles of the active indicators: the base figure, then each other product's figure, percent, and "higher" or "lower". An overlaid radar, with toggles to turn indicators off (at least one stays on; turning one off removes it from the radar, the tiles, and the stage charts). The polygon eases from the old outline to the new one, and snaps when motion is reduced. Axes stay in indicator order. Stage charts, one per active indicator. The header adds **Copy link** (clipboard, "Copied" for two seconds), **Export** (CSV named `relative-<ids>.csv`, one row per product per indicator, totals and A1–A3), and **Profile** (drops `with` and returns to the base).
 
 **Chrome on every product screen.** Sticky header: the Relative wordmark links to the current product's profile, the product name and either its category or "comparison", a theme switch, and **Compare**. Footer: "Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor." A skip link targets `#content`.
 
@@ -164,6 +164,7 @@ Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.v
 - Shareable comparison URL, CSV export, copy link, dark/light theme.
 - Eight indicators, peer-scaled radar, A1–A3 stage charts, source breakdown on the profile.
 - Radar axes and the absolute-figure rows highlight together on hover and keyboard focus. The fade is skipped when motion is reduced.
+- Turning an indicator on or off morphs the radar polygon between the two outlines. Reduced motion snaps to the new shape.
 - Vitest suite and a Playwright spec, gated in CI together with typecheck, lint, and a production build.
 - README essay, screenshots, and this passport.
 - A share card for the site link. `app/opengraph-image.tsx` draws it: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
@@ -180,7 +181,7 @@ The compare dialog opens on **Own library**. The README flags that as an open qu
 
 The README also records three things worth testing with people: whether the radar centre reads as "good" without the caption; whether the unit-mismatch warning stops someone quoting the percentage; and which tab should open by default.
 
-The Playwright spec covers one fair two-product comparison, and checks that the site link carries the share-card title, description, image, and Twitter card. It does not cover the warning, a three-product set, export, copy, theme, or the not-found page.
+The Playwright spec covers one fair two-product comparison, checks that turning an indicator off changes the radar outline, and checks that the site link carries the share-card title, description, image, and Twitter card. It does not cover the warning, a three-product set, export, copy, theme, or the not-found page.
 
 The dialog subtitle says search matches name, category, and product id. `searchHaystack` in `lib/compare.ts` also includes the manufacturer, which is what the README describes.
 

@@ -110,8 +110,9 @@ export function ComparisonView({
             orientation="vertical"
             value={active}
             onValueChange={(next) => {
-              if (next.length === 0) return
-              setActive(next as IndicatorKey[])
+              const ordered = INDICATOR_KEYS.filter((key) => next.includes(key))
+              if (ordered.length === 0) return
+              setActive(ordered)
             }}
             spacing={1}
             className="w-full flex-col items-stretch"
