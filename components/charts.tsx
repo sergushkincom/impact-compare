@@ -1,6 +1,16 @@
 "use client"
 
-import { createContext, memo, useContext, useEffect, useMemo, useRef, useState } from "react"
+import {
+  createContext,
+  memo,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { useReducedMotion } from "motion/react"
 import {
   Bar,
@@ -27,6 +37,16 @@ import {
 } from "@/data/types"
 import { axisScore, peersOf, stageRows } from "@/lib/compare"
 import { formatNumber, formatQuantity } from "@/lib/format"
+import {
+  easeOutCubic,
+  morphRadarPoints,
+  RADAR_MORPH_MS,
+  radarCenter,
+  radarMorphMode,
+  radarPath,
+  radarPointsNear,
+  type RadarVertex,
+} from "@/lib/radar-morph"
 
 export function radarAxisId(key: IndicatorKey) {
   return `radar-axis-${key}`
@@ -188,6 +208,106 @@ function LinkedRadarTick(tick: Partial<LinkedTickProps>) {
   )
 }
 
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia("(prefers-reduced-motion: reduce)")
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+
+function reducedMotionNow() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+}
+
+function useReducedMotionPreference() {
+  return useSyncExternalStore(subscribeReducedMotion, reducedMotionNow, () => false)
+}
+
+type MorphRadarShapeProps = {
+  points?: readonly RadarVertex[]
+  dataKey?: string | number
+  stroke?: string
+  fill?: string
+  fillOpacity?: number | string
+  strokeWidth?: number | string
+}
+
+/** Last outline per series, so a remount still eases from the shape on screen. */
+const radarOutlines = new Map<string, RadarVertex[]>()
+
+/** Interpolates the outline by angle. Recharts would slide vertices by index. */
+function MorphRadarShape({ points, dataKey, stroke, fill, fillOpacity, strokeWidth }: MorphRadarShapeProps) {
+  const reduce = useReducedMotionPreference()
+  const seriesId = String(dataKey ?? "radar")
+  const target = useMemo(() => points ?? [], [points])
+  const [drawn, setDrawn] = useState<RadarVertex[]>(() => {
+    const stored = radarOutlines.get(seriesId)
+    return (stored ?? target).map((point) => ({ ...point }))
+  })
+  const drawnRef = useRef(drawn)
+  const pathRef = useRef<SVGPathElement>(null)
+  const aimingRef = useRef<readonly RadarVertex[] | null>(null)
+
+  useLayoutEffect(() => {
+    const next = target
+    const prev = drawnRef.current
+    if (!radarOutlines.has(seriesId)) radarOutlines.set(seriesId, prev)
+    if (
+      aimingRef.current &&
+      radarPointsNear(aimingRef.current, next) &&
+      radarPointsNear(prev, next)
+    ) {
+      return
+    }
+    aimingRef.current = next
+    let frame = 0
+    const paint = (nextDrawn: RadarVertex[], settle: boolean) => {
+      drawnRef.current = nextDrawn
+      radarOutlines.set(seriesId, nextDrawn)
+      pathRef.current?.setAttribute("d", radarPath(nextDrawn))
+      if (settle) setDrawn(nextDrawn)
+    }
+    if (radarMorphMode(prev, next, reduce) === "snap") {
+      if (!radarPointsNear(prev, next)) paint(next.map((point) => ({ ...point })), true)
+      return
+    }
+    const morphCenter = radarCenter(next)
+    const from = prev
+    const start = performance.now()
+    const step = (now: number) => {
+      const linear = Math.min(1, (now - start) / RADAR_MORPH_MS)
+      if (linear >= 1) {
+        paint(next.map((point) => ({ ...point })), true)
+        return
+      }
+      paint(
+        morphRadarPoints(from, next, easeOutCubic(linear), morphCenter).map((point) => ({
+          x: point.x,
+          y: point.y,
+          cx: morphCenter.x,
+          cy: morphCenter.y,
+        })),
+        false,
+      )
+      frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [target, reduce, seriesId])
+
+  if (drawn.length === 0) return null
+  return (
+    <path
+      ref={pathRef}
+      className="recharts-polygon"
+      stroke={stroke}
+      fill={fill}
+      fillOpacity={fillOpacity}
+      strokeWidth={strokeWidth}
+      d={radarPath(drawn)}
+    />
+  )
+}
+
 function RadarTip({
   active,
   payload,
@@ -231,7 +351,6 @@ export const IndicatorRadar = memo(function IndicatorRadar({
   catalogue: Product[]
   metricLink?: MetricLink
 }) {
-  const reduce = useReducedMotion()
   const [frame, size] = useElementSize<HTMLDivElement>({ width: 480, height: 480 })
   const linkedTick = useMemo(() => <LinkedRadarTick />, [])
   const scaleFrom = mode === "profile" ? peersOf(products[0], catalogue) : products
@@ -265,7 +384,8 @@ export const IndicatorRadar = memo(function IndicatorRadar({
                   fill={SERIES_COLOR[index]}
                   fillOpacity={0.16}
                   strokeWidth={1.75}
-                  isAnimationActive={!reduce}
+                  isAnimationActive={false}
+                  shape={<MorphRadarShape />}
                 />
               ))}
               <Tooltip content={<RadarTip />} />

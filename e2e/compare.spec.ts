@@ -60,6 +60,36 @@ test("radar axis and absolute figures highlight together", async ({ page }) => {
   await expect(warming).toHaveText(before ?? "")
 })
 
+test("turning an indicator off eases the radar into a new outline", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  const polygon = page.locator(".recharts-radar-polygon path").nth(1)
+  await expect(polygon).toBeVisible()
+  const before = await polygon.getAttribute("d")
+  await page.getByRole("button", { name: "Ozone depletion" }).click()
+  await expect.poll(async () => polygon.getAttribute("d")).not.toBe(before)
+  await expect(page.locator(".recharts-polar-angle-axis text")).toHaveText([
+    "GWP",
+    "AP",
+    "EP",
+    "POCP",
+    "ADPe",
+    "ADPf",
+    "WDP",
+  ])
+})
+
+test("the radar outline snaps when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  const polygon = page.locator(".recharts-radar-polygon path").nth(1)
+  const before = await polygon.getAttribute("d")
+  await page.getByRole("button", { name: "Ozone depletion" }).click()
+  await expect.poll(async () => polygon.getAttribute("d")).not.toBe(before)
+  const settled = await polygon.getAttribute("d")
+  await page.waitForTimeout(250)
+  await expect(polygon).toHaveAttribute("d", settled ?? "")
+})
+
 test("metric highlight skips the fade when motion is reduced", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/products/hv-c30-089")
