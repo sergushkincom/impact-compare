@@ -30,6 +30,52 @@ test("the site link unfurls as a large card", async ({ page }) => {
   expect(body.byteLength).toBeGreaterThan(8_000)
 })
 
+test("a comparison link unfurls as that pair", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const imageUrl =
+    /^https:\/\/impact-compare\.vercel\.app\/products\/hv-c30-089\/with\/mx-c30-441\/opengraph-image/
+  const title = "Relative — Nordic C30/37 against Meridian C30/37"
+
+  await expect(page.locator('meta[property="og:image"]')).toHaveCount(1)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", imageUrl)
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", title)
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    /fictional/i,
+  )
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", imageUrl)
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
+
+  const nordic = await page.request.get("/products/hv-c30-089/with/mx-c30-441/opengraph-image")
+  expect(nordic.status()).toBe(200)
+  expect(nordic.headers()["content-type"]).toContain("image/png")
+  const nordicBody = await nordic.body()
+  expect(nordicBody.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a")
+  expect(nordicBody.byteLength).toBeGreaterThan(8_000)
+
+  const timber = await page.request.get("/products/hv-clt-140/with/bg-glulam/opengraph-image")
+  expect(timber.status()).toBe(200)
+  const timberBody = await timber.body()
+  expect(timberBody.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a")
+  expect(Buffer.compare(nordicBody, timberBody)).not.toBe(0)
+
+  const site = await page.request.get("/opengraph-image")
+  expect(Buffer.compare(nordicBody, await site.body())).not.toBe(0)
+
+  await page.goto("/products/hv-c30-089")
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+  )
+
+  await page.goto("/products/hv-c30-089?with=mx-c30-441,hv-c45-204")
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+  )
+})
+
 test("radar axis and absolute figures highlight together", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
 

@@ -5,6 +5,14 @@ import { notFound } from "next/navigation"
 import { Workspace } from "@/components/workspace"
 import { getProduct, productIds, products } from "@/data/seed"
 import { parseComparisonIds } from "@/lib/compare"
+import {
+  pairAlt,
+  pairDescription,
+  pairImagePath,
+  pairTitle,
+  shareCard,
+  SITE_ORIGIN,
+} from "@/lib/share"
 
 export function generateStaticParams() {
   return products.map((product) => ({ id: product.id }))
@@ -12,8 +20,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ with?: string | string[] }>
 }): Promise<Metadata> {
   const { id } = await params
   const product = getProduct(id)
@@ -23,9 +33,36 @@ export async function generateMetadata({
       description: "That address is not one of the twenty fictional declarations.",
     }
   }
+  const query = await searchParams
+  const withIds = parseComparisonIds(product.id, query.with, productIds())
+  const card = withIds.length === 1 ? shareCard(product.id, withIds[0]) : null
+  if (!card) {
+    return {
+      title: product.name,
+      description: product.summary,
+    }
+  }
+  const title = pairTitle(card)
+  const description = pairDescription(card)
+  const image = pairImagePath(card.baseId, card.otherId)
   return {
     title: product.name,
     description: product.summary,
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_ORIGIN}/products/${card.baseId}?with=${card.otherId}`,
+      siteName: "Relative",
+      type: "website",
+      locale: "en_GB",
+      images: [{ url: image, width: 1200, height: 630, alt: pairAlt(card), type: "image/png" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
   }
 }
 

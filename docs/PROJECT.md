@@ -167,7 +167,7 @@ Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.v
 - Turning an indicator on or off morphs the radar polygon between the two outlines. Reduced motion snaps to the new shape.
 - Vitest suite and a Playwright spec, gated in CI together with typecheck, lint, and a production build.
 - README essay, screenshots, and this passport.
-- A share card for the site link. `app/opengraph-image.tsx` draws it: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
+- A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. A link with one other product, such as `/products/hv-c30-089?with=mx-c30-441`, points its Open Graph and Twitter image at `app/products/[id]/with/[other]/opengraph-image.tsx`, which draws those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. A page without a pair, including a comparison of three, keeps the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
 
 No open GitHub issues.
 
@@ -181,7 +181,7 @@ The compare dialog opens on **Own library**. The README flags that as an open qu
 
 The README also records three things worth testing with people: whether the radar centre reads as "good" without the caption; whether the unit-mismatch warning stops someone quoting the percentage; and which tab should open by default.
 
-The Playwright spec covers one fair two-product comparison, checks that turning an indicator off changes the radar outline, and checks that the site link carries the share-card title, description, image, and Twitter card. It does not cover the warning, a three-product set, export, copy, theme, or the not-found page.
+The Playwright spec covers one fair two-product comparison, checks that turning an indicator off changes the radar outline, and checks that the site link carries the share-card title, description, image, and Twitter card. It also checks that a two-product link unfurls as that pair, and that a profile and a three-product link keep the site card. It does not cover the warning, export, copy, theme, or the not-found page.
 
 The dialog subtitle says search matches name, category, and product id. `searchHaystack` in `lib/compare.ts` also includes the manufacturer, which is what the README describes.
 
@@ -189,7 +189,7 @@ The README still says the Live badge is a placeholder until the repo is connecte
 
 `scripts/capture.mjs` has no package script, so regenerating the screenshots is a manual invocation.
 
-The share image is the one Nordic–Meridian card for every URL. A comparison link does not draw its own picture.
+A comparison of three products still uses the site card. The generated picture is a pair.
 
 ## Rules
 
