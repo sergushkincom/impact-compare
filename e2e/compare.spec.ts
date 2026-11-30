@@ -147,6 +147,56 @@ test("metric highlight skips the fade when motion is reduced", async ({ page }) 
   expect(duration).toBeLessThan(1)
 })
 
+test("the footer keeps the prototype line and links the project", async ({ page }) => {
+  const disclaimer = "Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor."
+
+  async function expectLinks() {
+    await expect(page.getByText(disclaimer)).toBeVisible()
+    const nav = page.getByRole("navigation", { name: "About this project" })
+    const github = nav.getByRole("link", { name: "GitHub" })
+    const readme = nav.getByRole("link", { name: "README" })
+    const credit = nav.getByRole("link", { name: "Built by Denys Sergushkin" })
+    await expect(github).toHaveAttribute("href", "https://github.com/sergushkincom/impact-compare")
+    await expect(readme).toHaveAttribute("href", "https://github.com/sergushkincom/impact-compare#readme")
+    await expect(credit).toHaveAttribute("href", "https://sergushkin.com")
+    for (const link of [github, readme, credit]) {
+      await expect(link).toHaveAttribute("target", "_blank")
+      await expect(link).toHaveAttribute("rel", /noreferrer/)
+    }
+    const placement = await nav.evaluate((el) => {
+      const style = getComputedStyle(el)
+      const box = el.getBoundingClientRect()
+      return { position: style.position, height: box.height, top: box.top }
+    })
+    expect(placement.position).not.toBe("fixed")
+    expect(placement.position).not.toBe("sticky")
+    expect(placement.height).toBeGreaterThanOrEqual(32)
+    expect(placement.height).toBeLessThanOrEqual(36)
+    const main = await page.locator("main").boundingBox()
+    expect(main).not.toBeNull()
+    expect(placement.top).toBeGreaterThanOrEqual((main?.y ?? 0) + (main?.height ?? 0) - 1)
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(1)
+  }
+
+  await page.goto("/products/hv-c30-089")
+  await expectLinks()
+  const credit = page.getByRole("link", { name: "Built by Denys Sergushkin" })
+  await credit.hover()
+  await expect(credit).toHaveCSS("text-decoration-line", "underline")
+  await credit.focus()
+  const ring = await credit.evaluate((el) => getComputedStyle(el).boxShadow)
+  expect(ring).not.toBe("none")
+
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expectLinks()
+
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/products/does-not-exist")
+  await expect(page.getByRole("heading", { name: "That product is not in the library" })).toBeVisible()
+  await expectLinks()
+})
+
 test("profile, compare, two products, shareable comparison", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
 

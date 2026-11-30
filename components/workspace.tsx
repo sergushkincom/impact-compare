@@ -8,6 +8,7 @@ import { AppHeader } from "@/components/header"
 import { CompareDialog } from "@/components/compare-dialog"
 import { ComparisonView } from "@/components/comparison-view"
 import { ProductProfile } from "@/components/product-profile"
+import { SiteFooter } from "@/components/site-footer"
 import { getProduct, products } from "@/data/seed"
 import { comparisonToCsv, resolveComparison } from "@/lib/compare"
 
@@ -70,7 +71,7 @@ export function Workspace({
   }
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div className="flex min-h-dvh flex-col">
       <AppHeader
         product={product}
         comparing={comparing}
@@ -93,9 +94,7 @@ export function Workspace({
           )}
         </motion.div>
       </main>
-      <footer className="mx-auto w-full max-w-6xl px-4 py-8 text-xs text-muted-foreground">
-        Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor.
-      </footer>
+      <SiteFooter />
       <CompareDialog
         open={open}
         onOpenChange={setOpen}

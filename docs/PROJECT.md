@@ -58,7 +58,7 @@ Timber can show a negative global-warming total because of biogenic carbon. The 
 
 **Comparison.** Heading, a sentence that either confirms a fair A1–A3 ranking or points at the warning, then an alert titled "These declarations are not a fair ranking" when category, declared unit, or method differs. One card per product, with a series dot and a Base badge on the first. Tiles of the active indicators: the base figure, then each other product's figure, percent, and "higher" or "lower". An overlaid radar, with toggles to turn indicators off (at least one stays on; turning one off removes it from the radar, the tiles, and the stage charts). The polygon eases from the old outline to the new one, and snaps when motion is reduced. Axes stay in indicator order. Stage charts, one per active indicator. The header adds **Copy link** (clipboard, "Copied" for two seconds), **Export** (CSV named `relative-<ids>.csv`, one row per product per indicator, totals and A1–A3), and **Profile** (drops `with` and returns to the base).
 
-**Chrome on every product screen.** Sticky header: the Relative wordmark links to the current product's profile, the product name and either its category or "comparison", a theme switch, and **Compare**. Footer: "Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor." A skip link targets `#content`.
+**Chrome on every product screen.** Sticky header: the Relative wordmark links to the current product's profile, the product name and either its category or "comparison", a theme switch, and **Compare**. Footer: "Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor." Beside that line on a wide screen, and in a thin row under it on a narrow one: GitHub, the README, and "Built by Denys Sergushkin" (sergushkin.com). The row is in the page flow, so it does not cover the comparison. The not-found page ends with the same footer. A skip link targets `#content`.
 
 The README walkthrough is the intended demo: open Nordic C30/37, Compare, Public database, search `Meridian`, tick Meridian C30/37, land on `/products/hv-c30-089?with=mx-c30-441`. Ostmark CEM I 42.5 or Meridian slab 200 mm is the warning.
 
@@ -167,6 +167,7 @@ Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.v
 - Turning an indicator on or off morphs the radar polygon between the two outlines. Reduced motion snaps to the new shape.
 - Vitest suite and a Playwright spec, gated in CI together with typecheck, lint, and a production build.
 - README essay, screenshots, and this passport.
+- Footer links to the GitHub repository, its README, and sergushkin.com, with the prototype disclaimer left as it was.
 - A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. A link with one other product, such as `/products/hv-c30-089?with=mx-c30-441`, points its Open Graph and Twitter image at `app/products/[id]/with/[other]/opengraph-image.tsx`, which draws those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. A page without a pair, including a comparison of three, keeps the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
 
 No open GitHub issues.
@@ -181,7 +182,7 @@ The compare dialog opens on **Own library**. The README flags that as an open qu
 
 The README also records three things worth testing with people: whether the radar centre reads as "good" without the caption; whether the unit-mismatch warning stops someone quoting the percentage; and which tab should open by default.
 
-The Playwright spec covers one fair two-product comparison, checks that turning an indicator off changes the radar outline, and checks that the site link carries the share-card title, description, image, and Twitter card. It also checks that a two-product link unfurls as that pair, and that a profile and a three-product link keep the site card. It does not cover the warning, export, copy, theme, or the not-found page.
+The Playwright spec covers one fair two-product comparison, checks that turning an indicator off changes the radar outline, and checks that the site link carries the share-card title, description, image, and Twitter card. It also checks that a two-product link unfurls as that pair, and that a profile and a three-product link keep the site card. It checks the footer links on a profile and on the not-found page. It does not cover the warning, export, copy, or theme.
 
 The dialog subtitle says search matches name, category, and product id. `searchHaystack` in `lib/compare.ts` also includes the manufacturer, which is what the README describes.
 
