@@ -1,6 +1,6 @@
 "use client"
 
-import { Download, GitCompare, Link2 } from "lucide-react"
+import { Download, GitCompare } from "lucide-react"
 import Link from "next/link"
 
 import { ThemeSwitch } from "@/components/theme-switch"
@@ -10,17 +10,13 @@ import { CATEGORY_LABEL, type Product } from "@/data/types"
 export function AppHeader({
   product,
   comparing,
-  copied,
   onCompare,
   onExport,
-  onCopy,
 }: {
   product: Product
   comparing: boolean
-  copied: boolean
   onCompare: () => void
   onExport?: () => void
-  onCopy?: () => void
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background">
@@ -39,12 +35,6 @@ export function AppHeader({
         </p>
         <div className="ml-auto flex items-center gap-1.5">
           <ThemeSwitch />
-          {comparing && onCopy ? (
-            <Button variant="outline" onClick={onCopy}>
-              <Link2 data-icon="inline-start" />
-              {copied ? "Copied" : "Copy link"}
-            </Button>
-          ) : null}
           {comparing && onExport ? (
             <Button variant="outline" onClick={onExport}>
               <Download data-icon="inline-start" />
@@ -62,9 +52,6 @@ export function AppHeader({
           </Button>
         </div>
       </div>
-      <p role="status" className="sr-only">
-        {copied ? "Comparison link copied." : ""}
-      </p>
     </header>
   )
 }

@@ -22,7 +22,7 @@ The project passport — what Relative is, how it is built, and the rules for ch
 2. Read the three headlines, then the radar. The centre is the lowest peer, not a score out of 100.
 3. Press **Compare**. Open **Public database**, search `Meridian`, tick **Meridian C30/37**.
 4. The tiles say how far it sits from Nordic. The stage bars say whether the gap is raw materials, transport, or the plant.
-5. Copy the link. The selection is the URL: `/products/hv-c30-089?with=mx-c30-441`.
+5. Press **Copy comparison link**, beside the heading. The selection is the URL: `/products/hv-c30-089?with=mx-c30-441`.
 
 To see the warning, compare Nordic with **Ostmark CEM I 42.5** or **Meridian slab 200 mm**. Different category, unit, or method, and the percentages stop pretending to be a ranking.
 
@@ -121,3 +121,5 @@ Node 22, pinned in `.nvmrc` and `package.json` `engines`. CI is `.github/workflo
 The material is [Solid Glass](https://github.com/deeplethe/solid-glass) by [DeepLethe](https://github.com/deeplethe), MIT. Thick, smoky glass: fine borders, a line of light on the edge, colour kept for the few things that mean something. Site: [deeplethe.github.io/solid-glass](https://deeplethe.github.io/solid-glass). The stylesheet ships as `app/solid-glass.css`.
 
 Components are [shadcn/ui](https://ui.shadcn.com) on Base UI. Icons are Lucide.
+
+The copy button's drawn check, fixed-width label, and clipboard fallback are adapted from the [Copy Button](https://github.com/ddoemonn/interior/blob/main/components/interior/copy-button.tsx) in [Interior](https://github.com/ddoemonn/interior) by ddoemonn, MIT.
