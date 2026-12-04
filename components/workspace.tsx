@@ -33,7 +33,6 @@ export function Workspace({
   const reduce = useReducedMotion()
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
 
   if (!base) return null
   const product = base
@@ -60,25 +59,13 @@ export function Workspace({
     URL.revokeObjectURL(url)
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href)
-    } catch {
-      return
-    }
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 2000)
-  }
-
   return (
     <div className="flex min-h-dvh flex-col">
       <AppHeader
         product={product}
         comparing={comparing}
-        copied={copied}
         onCompare={() => setOpen(true)}
         onExport={comparing ? exportCsv : undefined}
-        onCopy={comparing ? copyLink : undefined}
       />
       <main id="content" className="flex-1">
         <motion.div

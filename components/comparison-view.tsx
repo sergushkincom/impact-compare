@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 
 import { IndicatorRadar, SERIES_COLOR, StageChart } from "@/components/charts"
+import { CopyComparisonLink } from "@/components/copy-comparison-link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
@@ -39,7 +40,10 @@ export function ComparisonView({
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
       <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-medium tracking-tight">Comparison</h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="text-2xl font-medium tracking-tight">Comparison</h1>
+          <CopyComparisonLink />
+        </div>
         <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
           {products.length} products. Percentages are against {base.name}. A minus is lower impact.
           {warning
