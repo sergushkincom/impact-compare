@@ -197,10 +197,91 @@ test("the footer keeps the prototype line and links the project", async ({ page 
   await expectLinks()
 })
 
+test("copy comparison link confirms, stays put, and recovers", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const button = page.getByRole("button", { name: "Copy comparison link" })
+  const status = page.getByRole("status")
+  await expect(button).toBeVisible()
+  await expect(button).toHaveAttribute("data-status", "idle")
+  await button.focus()
+  await expect(button).toBeFocused()
+
+  const before = await button.boundingBox()
+  expect(before).not.toBeNull()
+  const heading = await page.getByRole("heading", { level: 1, name: "Comparison" }).boundingBox()
+
+  await page.keyboard.press("Enter")
+  await expect(button).toHaveAttribute("data-status", "copied")
+  await expect(button.getByText("Link copied")).toBeVisible()
+  await expect(status).toHaveText("Link copied")
+  await expect(button).toHaveAttribute("aria-label", "Copy comparison link")
+
+  const copied = await button.boundingBox()
+  expect(copied?.width).toBe(before?.width)
+  expect(copied?.x).toBe(before?.x)
+  const headingAfter = await page.getByRole("heading", { level: 1, name: "Comparison" }).boundingBox()
+  expect(headingAfter?.x).toBe(heading?.x)
+
+  const check = button.locator("svg").nth(1).locator("path")
+  await expect.poll(async () => check.evaluate((path) => getComputedStyle(path).strokeDashoffset)).toBe("0px")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url())
+
+  await expect(button).toHaveAttribute("data-status", "idle", { timeout: 4000 })
+  await expect(button.getByText("Copy comparison link")).toBeVisible()
+  await expect(status).toHaveText("")
+  const back = await button.boundingBox()
+  expect(back?.width).toBe(before?.width)
+  expect(await status.evaluate((el) => el.parentElement?.getAttribute("data-slot"))).not.toBe("button")
+
+  await page.setViewportSize({ width: 320, height: 700 })
+  const narrow = await button.boundingBox()
+  expect(narrow).not.toBeNull()
+  expect(narrow!.x).toBeGreaterThanOrEqual(-1)
+  expect(narrow!.x + narrow!.width).toBeLessThanOrEqual(321)
+})
+
+test("copy comparison link snaps when motion is reduced", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const button = page.getByRole("button", { name: "Copy comparison link" })
+  const check = button.locator("svg").nth(1).locator("path")
+  await button.click()
+  await expect(button).toHaveAttribute("data-status", "copied")
+  await expect(button).toHaveAttribute("data-motion", "instant")
+  await expect.poll(async () => check.evaluate((path) => getComputedStyle(path).strokeDashoffset)).toBe("0px")
+})
+
+test("copy comparison link reports a clipboard failure", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  await page.evaluate(() => {
+    const deny = () => Promise.reject(new Error("denied"))
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: deny },
+    })
+    document.execCommand = () => false
+  })
+
+  const button = page.getByRole("button", { name: "Copy comparison link" })
+  const before = await button.boundingBox()
+  await button.click()
+  await expect(button).toHaveAttribute("data-status", "error")
+  await expect(button.getByText("Couldn't copy")).toBeVisible()
+  await expect(page.getByRole("status")).toHaveText("Couldn't copy")
+  const after = await button.boundingBox()
+  expect(after?.width).toBe(before?.width)
+  await expect(button).toHaveAttribute("data-status", "idle", { timeout: 4000 })
+})
+
 test("profile, compare, two products, shareable comparison", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
 
   await expect(page.getByRole("heading", { level: 1, name: "Nordic C30/37" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Copy comparison link" })).toHaveCount(0)
   await expect(page.getByText("kg CO2e").first()).toBeVisible()
   await expect(page.getByRole("heading", { name: "Eight indicators" })).toBeVisible()
   await expect(page.getByRole("heading", { name: "Lifecycle stages A1–A3" })).toBeVisible()
