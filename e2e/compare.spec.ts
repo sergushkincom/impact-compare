@@ -277,6 +277,111 @@ test("copy comparison link reports a clipboard failure", async ({ page }) => {
   await expect(button).toHaveAttribute("data-status", "idle", { timeout: 4000 })
 })
 
+test("difference bars name the winner and grow again when the products change", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const difference = page.getByRole("region", { name: "Difference", exact: true })
+  await expect(difference).toBeVisible()
+  await expect(difference).toHaveAttribute("data-fair", "true")
+
+  const warming = difference.locator("[data-indicator=gwp]")
+  const water = difference.locator("[data-indicator=wdp]")
+  await expect(warming).toContainText("11% less CO₂ with Nordic")
+  await expect(water).toContainText("10% less water with Meridian")
+
+  const warmingBar = warming.locator(".difference-bar")
+  const waterBar = water.locator(".difference-bar")
+  await expect(warmingBar).toHaveAttribute("data-side", "left")
+  await expect(waterBar).toHaveAttribute("data-side", "right")
+  await expect(warmingBar).toHaveCSS("animation-name", "difference-grow")
+
+  const started = await warmingBar.evaluate((element) => element.getAnimations()[0]?.startTime ?? null)
+  expect(started).not.toBeNull()
+
+  await page.getByRole("button", { name: "Ozone depletion" }).click()
+  await expect(difference.locator("[data-indicator=odp]")).toHaveCount(0)
+  await expect(warming).toContainText("11% less CO₂ with Nordic")
+  const startedAfter = await warmingBar.evaluate((element) => element.getAnimations()[0]?.startTime ?? null)
+  expect(startedAfter).toBe(started)
+
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("tab", { name: /Public database/ }).click()
+  await dialog.getByRole("checkbox", { name: /Meridian C30\/37/ }).uncheck()
+  await dialog.getByRole("tab", { name: /Own library/ }).click()
+  await dialog.getByRole("checkbox", { name: /Harbour C25\/30/ }).check()
+  await dialog.getByRole("button", { name: "Compare 2 products" }).click()
+
+  await expect(page).toHaveURL(/\/products\/hv-c30-089\?with=hv-c25-110$/)
+  const nextWarming = page.locator("[data-indicator=gwp]")
+  await expect(nextWarming).toContainText("20% less CO₂ with Harbour")
+  const nextBar = nextWarming.locator(".difference-bar")
+  await expect(nextBar).toHaveAttribute("data-side", "right")
+  await expect.poll(async () =>
+    nextBar.evaluate((element) => {
+      const animation = element.getAnimations()[0]
+      const started = Number(animation?.startTime)
+      if (!Number.isFinite(started)) return Number.POSITIVE_INFINITY
+      return performance.now() - started
+    }),
+  ).toBeLessThan(1500)
+
+  const grownRight = await nextBar.evaluate((element) => {
+    const bar = element.getBoundingClientRect()
+    const track = element.parentElement?.parentElement?.getBoundingClientRect()
+    if (!track) return false
+    const centre = track.left + track.width / 2
+    return bar.left >= centre - 1 && bar.right > centre + 4
+  })
+  expect(grownRight).toBe(true)
+})
+
+test("difference bars are fully drawn when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const bar = page.locator("[data-indicator=gwp] .difference-bar")
+  await expect(bar).toBeVisible()
+  const motion = await bar.evaluate((element) => {
+    const style = getComputedStyle(element)
+    const box = element.getBoundingClientRect()
+    return {
+      name: style.animationName,
+      width: box.width,
+    }
+  })
+  expect(motion.name).toBe("none")
+  expect(motion.width).toBeGreaterThan(8)
+
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("tab", { name: /Public database/ }).click()
+  await dialog.getByRole("checkbox", { name: /Meridian C30\/37/ }).uncheck()
+  await dialog.getByRole("tab", { name: /Own library/ }).click()
+  await dialog.getByRole("checkbox", { name: /Harbour C25\/30/ }).check()
+  await dialog.getByRole("button", { name: "Compare 2 products" }).click()
+
+  const next = page.locator("[data-indicator=gwp] .difference-bar")
+  await expect(page.locator("[data-indicator=gwp]")).toContainText("20% less CO₂ with Harbour")
+  await expect.poll(async () =>
+    next.evaluate((element) => getComputedStyle(element).animationName),
+  ).toBe("none")
+  const width = await next.evaluate((element) => element.getBoundingClientRect().width)
+  expect(width).toBeGreaterThan(8)
+})
+
+test("an unfair comparison does not colour the difference as a win", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-slab-200")
+  const difference = page.getByRole("region", { name: "Difference", exact: true })
+  await expect(difference).toHaveAttribute("data-fair", "false")
+  const warming = difference.locator("[data-indicator=gwp]")
+  await expect(warming).toContainText("77% less CO₂ with Meridian · not the same basis")
+  const bar = warming.locator(".difference-bar")
+  await expect(bar).toHaveAttribute("data-side", "right")
+  await expect(bar).toHaveAttribute("data-fair", "false")
+  await expect(warming.locator("p").last()).toHaveClass(/text-worse/)
+})
+
 test("profile, compare, two products, shareable comparison", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
 
