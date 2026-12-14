@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 
 import { IndicatorRadar, SERIES_COLOR, StageChart } from "@/components/charts"
+import { DifferenceBlock } from "@/components/difference-bars"
 import { CopyComparisonLink } from "@/components/copy-comparison-link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
@@ -87,6 +88,8 @@ export function ComparisonView({
         ))}
       </ul>
 
+      <DifferenceBlock products={products} keys={active} />
+
       <section className="flex flex-col gap-3" aria-labelledby="deltas-heading">
         <h2 id="deltas-heading" className="text-base font-medium">
           Against {base.name}
@@ -136,7 +139,7 @@ export function ComparisonView({
             ))}
           </ToggleGroup>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            At least one stays on. Turning an indicator off removes it from the radar, the tiles and the stage charts.
+            At least one stays on. Turning an indicator off removes it from the difference, the radar, the tiles and the stage charts.
           </p>
         </div>
       </section>

@@ -54,23 +54,30 @@ export type Product = {
   sources: ImpactSource[]
 }
 
+/** Which raw direction is the better environmental result. */
+export type BetterWhen = "lower" | "higher"
+
 export type IndicatorMeta = {
   key: IndicatorKey
   short: string
   name: string
   /** Default unit under EN 15804+A2. Other methods override this. */
   unit: string
+  /** Lower is the better result for every indicator in this catalogue. */
+  better: BetterWhen
+  /** Noun in a plain-words gap, e.g. "32% less CO₂". */
+  plain: string
 }
 
 export const INDICATORS: IndicatorMeta[] = [
-  { key: "gwp", short: "GWP", name: "Global warming", unit: "kg CO2e" },
-  { key: "odp", short: "ODP", name: "Ozone depletion", unit: "kg CFC-11 eq" },
-  { key: "ap", short: "AP", name: "Acidification", unit: "mol H+ eq" },
-  { key: "ep", short: "EP", name: "Eutrophication", unit: "kg P eq" },
-  { key: "pocp", short: "POCP", name: "Smog formation", unit: "kg NMVOC eq" },
-  { key: "adpe", short: "ADPe", name: "Minerals depletion", unit: "kg Sb eq" },
-  { key: "adpf", short: "ADPf", name: "Fossil energy", unit: "MJ" },
-  { key: "wdp", short: "WDP", name: "Water deprivation", unit: "m³ world eq" },
+  { key: "gwp", short: "GWP", name: "Global warming", unit: "kg CO2e", better: "lower", plain: "CO₂" },
+  { key: "odp", short: "ODP", name: "Ozone depletion", unit: "kg CFC-11 eq", better: "lower", plain: "ozone depletion" },
+  { key: "ap", short: "AP", name: "Acidification", unit: "mol H+ eq", better: "lower", plain: "acidification" },
+  { key: "ep", short: "EP", name: "Eutrophication", unit: "kg P eq", better: "lower", plain: "eutrophication" },
+  { key: "pocp", short: "POCP", name: "Smog formation", unit: "kg NMVOC eq", better: "lower", plain: "smog" },
+  { key: "adpe", short: "ADPe", name: "Minerals depletion", unit: "kg Sb eq", better: "lower", plain: "minerals" },
+  { key: "adpf", short: "ADPf", name: "Fossil energy", unit: "MJ", better: "lower", plain: "fossil energy" },
+  { key: "wdp", short: "WDP", name: "Water deprivation", unit: "m³ world eq", better: "lower", plain: "water" },
 ]
 
 export const CATEGORY_LABEL: Record<Category, string> = {

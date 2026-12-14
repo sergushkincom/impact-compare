@@ -30,6 +30,13 @@ export function formatPercent(delta: number | null): string {
   return "0%"
 }
 
+/** Absolute percent, rounded the same way as `formatPercent`, without a sign. */
+export function formatPercentMagnitude(delta: number): string {
+  if (!Number.isFinite(delta)) return "—"
+  const text = formatPercent(Math.abs(delta))
+  return text.startsWith("+") ? text.slice(1) : text
+}
+
 export function deltaWord(delta: number | null): "higher" | "lower" | "same" | "n/a" {
   if (delta === null || !Number.isFinite(delta)) return "n/a"
   if (delta > 0.05) return "higher"

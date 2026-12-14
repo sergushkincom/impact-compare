@@ -57,6 +57,29 @@ html {
   transition: fill 200ms ease-out;
 }
 
+/* Difference bars grow out of the centre line. The width is the gap; scaleX only reveals it. */
+@keyframes difference-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.difference-bar {
+  animation-name: difference-grow;
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .difference-bar {
+    animation: none;
+  }
+}
+
 .radar-axis:focus-visible text {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
