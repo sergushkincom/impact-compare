@@ -7,6 +7,8 @@ import { SHARE_IMAGE_ALT, shareCard, type ShareRow } from "@/lib/share"
 export const alt = SHARE_IMAGE_ALT
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
+// Static export: the card is drawn once at build time.
+export const dynamic = "force-static"
 
 const BG = "#0d0d0d"
 const FG = "#fafafa"

@@ -3,11 +3,23 @@ import { join } from "node:path"
 import { notFound } from "next/navigation"
 import { ImageResponse } from "next/og"
 
+import { products } from "@/data/seed"
 import { shareCard, type ShareAxis, type ShareCard, type ShareRow } from "@/lib/share"
 
 export const alt = "Relative comparison of two declarations. Every figure is fictional."
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
+// Static export: the card is drawn once at build time.
+export const dynamic = "force-static"
+
+/** Every pair the card can draw, so each image exists as a file in `out`. */
+export function generateStaticParams() {
+  return products.flatMap((base) =>
+    products
+      .filter((other) => other.id !== base.id && shareCard(base.id, other.id))
+      .map((other) => ({ id: base.id, other: other.id })),
+  )
+}
 
 const BG = "#0d0d0d"
 const FG = "#fafafa"
