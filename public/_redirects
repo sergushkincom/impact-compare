@@ -1,0 +1,3 @@
+# Cloudflare Pages: the home page opens Nordic C30/37, as the old server redirect did.
+# The page itself also redirects in the browser, so local static serving works too.
+/ /products/hv-c30-089 307

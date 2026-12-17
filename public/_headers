@@ -1,0 +1,5 @@
+# Cloudflare Pages: the share cards are PNG files without an extension.
+/opengraph-image
+  Content-Type: image/png
+/products/*/with/*/opengraph-image
+  Content-Type: image/png

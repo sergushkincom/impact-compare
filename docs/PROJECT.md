@@ -137,7 +137,7 @@ Light page wash uses three faint radial gradients (`--light-1` teal, `--light-2`
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui on Base UI · Solid Glass · Motion · Recharts · Vitest · Playwright · pnpm.
 
-Node 22, pinned in `.nvmrc` and `package.json` `engines`. Package manager is pnpm 12 (`packageManager`). `next.config.ts` turns on `cacheComponents` and `partialPrefetching`.
+Node 22, pinned in `.nvmrc` and `package.json` `engines`. Package manager is pnpm 12 (`packageManager`). `next.config.ts` sets `output: "export"` and `images.unoptimized`: the build is a static site in `out`, ready for Cloudflare Pages (build command `pnpm run build`, output directory `out`). `cacheComponents` and `partialPrefetching` are off, because they need a Next server.
 
 ```bash
 pnpm install
@@ -171,7 +171,7 @@ Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.v
 - Vitest suite and a Playwright spec, gated in CI together with typecheck, lint, and a production build.
 - README essay, screenshots, and this passport.
 - Footer links to the GitHub repository, its README, and sergushkin.com, with the prototype disclaimer left as it was.
-- A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. A link with one other product, such as `/products/hv-c30-089?with=mx-c30-441`, points its Open Graph and Twitter image at `app/products/[id]/with/[other]/opengraph-image.tsx`, which draws those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. A page without a pair, including a comparison of three, keeps the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
+- A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. `app/products/[id]/with/[other]/opengraph-image.tsx` draws a pair card: those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. Every comparable pair is built as a file at `/products/<id>/with/<other>/opengraph-image`. The site is a static export, so `?with=` is read in the browser and the head tags cannot change with it: every product page, with or without a comparison, shares the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
 
 No open GitHub issues.
 
