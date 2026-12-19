@@ -140,7 +140,7 @@ function CompareForm({
         <DialogHeader className="gap-1 border-b border-border px-4 py-4 pr-12">
           <DialogTitle>Select products to compare</DialogTitle>
           <DialogDescription>
-            {base.name} stays as the base. Add one or two others. Search matches name, category and product ID.
+            {base.name} stays as the base. Add one or two others. Search matches name, manufacturer, category and product ID.
           </DialogDescription>
         </DialogHeader>
 

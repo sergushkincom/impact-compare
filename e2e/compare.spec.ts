@@ -378,6 +378,37 @@ test("an unfair comparison does not colour the difference as a win", async ({ pa
   await expect(warming.locator("p").last()).toHaveClass(/text-worse/)
 })
 
+test("set as baseline swaps the comparison URL and the percentages", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  await expect(page.getByText("Percentages are against Nordic C30/37")).toBeVisible()
+  await expect(page.getByText("higher than Nordic C30/37").first()).toBeVisible()
+  await expect(page.getByRole("button", { name: "Set Nordic C30/37 as baseline" })).toHaveCount(0)
+
+  await page.getByRole("button", { name: "Set Meridian C30/37 as baseline" }).click()
+
+  await expect(page).toHaveURL(/\/products\/mx-c30-441\?with=hv-c30-089$/)
+  await expect(page.getByText("Percentages are against Meridian C30/37")).toBeVisible()
+  await expect(page.getByText("lower than Meridian C30/37").first()).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Against Meridian C30/37" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Set Nordic C30/37 as baseline" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Set Meridian C30/37 as baseline" })).toHaveCount(0)
+
+  const cards = page.locator("ul.grid").first().locator("li")
+  await expect(cards.nth(0)).toContainText("Meridian C30/37")
+  await expect(cards.nth(0)).toContainText("Base")
+  await expect(cards.nth(1)).toContainText("Nordic C30/37")
+
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByText("Search matches name, manufacturer, category and product ID")).toBeVisible()
+  await dialog.getByRole("button", { name: "Cancel" }).click()
+
+  await page.goBack()
+  await expect(page).toHaveURL(/\/products\/hv-c30-089\?with=mx-c30-441$/)
+  await expect(page.getByText("Percentages are against Nordic C30/37")).toBeVisible()
+})
+
 test("profile, compare, two products, shareable comparison", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
 
