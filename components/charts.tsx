@@ -351,7 +351,7 @@ export const IndicatorRadar = memo(function IndicatorRadar({
   catalogue: Product[]
   metricLink?: MetricLink
 }) {
-  const [frame, size] = useElementSize<HTMLDivElement>({ width: 480, height: 480 })
+  const [frame, size] = useElementSize<HTMLDivElement>({ width: 280, height: 280 })
   const linkedTick = useMemo(() => <LinkedRadarTick />, [])
   const scaleFrom = mode === "profile" ? peersOf(products[0], catalogue) : products
   const scaled = scaleFrom.length >= 2 && keys.length > 0
@@ -366,7 +366,7 @@ export const IndicatorRadar = memo(function IndicatorRadar({
   return (
     <figure className="flex flex-col gap-3">
       {scaled ? (
-        <div ref={frame} className="aspect-square w-full min-h-[280px] overflow-hidden">
+        <div ref={frame} className="aspect-square w-full min-h-[280px] max-w-full overflow-hidden">
           <MetricLinkContext.Provider value={metricLink ?? null}>
             <RadarChart width={size.width} height={size.height} data={data} cx="50%" cy="50%" outerRadius="68%">
               <PolarGrid stroke="var(--border)" />
@@ -447,7 +447,7 @@ export function StageChart({
   indicator: IndicatorKey
 }) {
   const reduce = useReducedMotion()
-  const [frame, size] = useElementSize<HTMLDivElement>({ width: 560, height: 240 })
+  const [frame, size] = useElementSize<HTMLDivElement>({ width: 280, height: 180 })
   const meta = indicatorMeta(indicator)
   const rows: Array<{ stage: string; label: string } & Record<string, string | number>> =
     stageRows(products, indicator).map((row) => ({
@@ -465,7 +465,7 @@ export function StageChart({
           {mixedUnit ? "Units differ — see the warning" : `${unit} per declared unit`}
         </span>
       </figcaption>
-      <div ref={frame} className="aspect-[2.1/1] min-h-[180px] w-full overflow-hidden">
+      <div ref={frame} className="aspect-[2.1/1] min-h-[180px] w-full max-w-full overflow-hidden">
         <BarChart width={size.width} height={size.height} data={rows} barGap={2} barCategoryGap="22%">
           <CartesianGrid vertical={false} stroke="var(--border)" />
           <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fill: "var(--muted-foreground)", fontSize: 11 }} />

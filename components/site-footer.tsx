@@ -42,12 +42,13 @@ export function SiteFooter() {
             </a>
           ))}
           <a
-            href="https://sergushkin.com"
+            href="https://sergushkin.dev"
             target="_blank"
             rel="noreferrer"
             className={`${link} gap-0.5 whitespace-nowrap`}
           >
-            Built by <span className="text-foreground">Denys Sergushkin</span>
+            Built by{" "}
+            <span className="text-foreground">Denys Sergushkin</span>
             <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
           </a>
         </nav>

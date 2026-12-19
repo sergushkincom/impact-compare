@@ -136,7 +136,7 @@ export function CopyComparisonLink() {
   const announcement = status === "copied" ? COPIED_LABEL : status === "error" ? ERROR_LABEL : ""
 
   return (
-    <div className="relative ml-auto shrink-0">
+    <div className="relative shrink-0">
       <Button
         type="button"
         variant="outline"

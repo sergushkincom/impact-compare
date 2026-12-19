@@ -114,7 +114,7 @@ pnpm run test:e2e
 
 Next.js (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · [Solid Glass](https://github.com/deeplethe/solid-glass) · Motion · Recharts · Vitest · Playwright · pnpm
 
-Node 22, pinned in `.nvmrc` and `package.json` `engines`. CI is `.github/workflows/ci.yml`: install, typecheck, lint, unit tests, production build, Playwright.
+Node 22, pinned in `.nvmrc` and `package.json` `engines`. CI is `.github/workflows/ci.yml`: install, typecheck, lint, unit tests, production build, Playwright. `.github/workflows/cost-guard.yml` fails a pull request if middleware, proxy, force-dynamic, or image optimization appears.
 
 ## Credits
 
