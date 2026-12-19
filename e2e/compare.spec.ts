@@ -154,7 +154,7 @@ test("the footer keeps the prototype line and links the project", async ({ page 
     const credit = nav.getByRole("link", { name: "Built by Denys Sergushkin" })
     await expect(github).toHaveAttribute("href", "https://github.com/sergushkincom/impact-compare")
     await expect(readme).toHaveAttribute("href", "https://github.com/sergushkincom/impact-compare#readme")
-    await expect(credit).toHaveAttribute("href", "https://sergushkin.com")
+    await expect(credit).toHaveAttribute("href", "https://sergushkin.dev")
     for (const link of [github, readme, credit]) {
       await expect(link).toHaveAttribute("target", "_blank")
       await expect(link).toHaveAttribute("rel", /noreferrer/)
@@ -423,7 +423,7 @@ test("profile, compare, two products, shareable comparison", async ({ page }) =>
   await expect(dialog.getByRole("heading", { name: "Select products to compare" })).toBeVisible()
 
   await dialog.getByRole("tab", { name: /Public database/ }).click()
-  await dialog.getByLabel("Search by name, category, or product ID").fill("Meridian C30/37")
+  await dialog.getByLabel("Search by name, manufacturer, category, or product ID").fill("Meridian C30/37")
   const row = dialog.getByRole("checkbox", { name: /Meridian C30\/37/ })
   await row.focus()
   await expect(dialog.getByRole("complementary", { name: "Product preview" })).toContainText("Meridian C30/37")
@@ -445,4 +445,70 @@ test("profile, compare, two products, shareable comparison", async ({ page }) =>
   await page.getByRole("link", { name: "Profile" }).click()
   await expect(page).toHaveURL(/\/products\/hv-c30-089$/)
   await expect(page.getByRole("heading", { level: 1, name: "Nordic C30/37" })).toBeVisible()
+})
+
+test("compare search with no matches shows an empty state and can clear", async ({ page }) => {
+  await page.goto("/products/hv-c30-089")
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByRole("tab", { name: /Public database/ }).click()
+  await dialog.getByLabel("Search by name, manufacturer, category, or product ID").fill("no-such-mix")
+
+  const empty = dialog.getByRole("status")
+  await expect(empty).toContainText("No products match “no-such-mix”")
+  await expect(empty).toContainText("Nothing in Public database matches")
+  await expect(dialog.getByRole("complementary", { name: "Product preview" })).toContainText("Nordic C30/37")
+  await expect(dialog.getByRole("checkbox", { name: /Meridian C30\/37/ })).toHaveCount(0)
+
+  await dialog.getByRole("button", { name: "Clear search" }).click()
+  await expect(dialog.getByLabel("Search by name, manufacturer, category, or product ID")).toHaveValue("")
+  await expect(dialog.getByRole("checkbox", { name: /Meridian C30\/37/ })).toBeVisible()
+  await expect(empty).toHaveCount(0)
+})
+
+test("empty search state skips the fade when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/products/hv-c30-089")
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("Search by name, manufacturer, category, or product ID").fill("no-such-mix")
+  const empty = dialog.getByRole("status")
+  await expect(empty).toBeVisible()
+  const animation = await empty.evaluate((element) => getComputedStyle(element).animationName)
+  expect(animation).toBe("none")
+})
+
+test("comparison and the compare dialog stay usable on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  await expect(page.getByRole("heading", { level: 1, name: "Comparison" })).toBeVisible()
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+  await expect(page.getByRole("button", { name: "Compare", exact: true })).toBeVisible()
+
+  await page.getByRole("button", { name: "Compare", exact: true }).click()
+  const dialog = page.getByRole("dialog")
+  const confirm = dialog.getByRole("button", { name: "Compare 2 products" })
+  await expect(confirm).toBeVisible()
+  const box = await confirm.boundingBox()
+  expect(box).not.toBeNull()
+  expect(box!.y).toBeGreaterThanOrEqual(0)
+  expect(box!.y + box!.height).toBeLessThanOrEqual(801)
+  await confirm.click()
+  await expect(page.getByRole("heading", { level: 1, name: "Comparison" })).toBeVisible()
+})
+
+test("copy comparison link sits beside the heading", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  const heading = page.getByRole("heading", { level: 1, name: "Comparison" })
+  const button = page.getByRole("button", { name: "Copy comparison link" })
+  const headingBox = await heading.boundingBox()
+  const buttonBox = await button.boundingBox()
+  expect(headingBox).not.toBeNull()
+  expect(buttonBox).not.toBeNull()
+  expect(buttonBox!.x).toBeGreaterThan(headingBox!.x + headingBox!.width - 1)
+  expect(buttonBox!.x).toBeLessThan(headingBox!.x + headingBox!.width + 48)
+  expect(Math.abs(buttonBox!.y - headingBox!.y)).toBeLessThan(16)
 })

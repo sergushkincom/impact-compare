@@ -80,6 +80,28 @@ html {
   }
 }
 
+/* Short fade for a swapped preview, a warning, or an empty search. */
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.surface-in {
+  animation: surface-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-in {
+    animation: none;
+  }
+}
+
 .radar-axis:focus-visible text {
   outline: 2px solid var(--ring);
   outline-offset: 3px;

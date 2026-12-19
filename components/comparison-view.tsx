@@ -57,13 +57,15 @@ export function ComparisonView({
       </div>
 
       {warning ? (
-        <Alert>
-          <AlertTitle>{warning.title}</AlertTitle>
-          <AlertDescription>{warning.body}</AlertDescription>
-        </Alert>
+        <div className="surface-in">
+          <Alert>
+            <AlertTitle>{warning.title}</AlertTitle>
+            <AlertDescription>{warning.body}</AlertDescription>
+          </Alert>
+        </div>
       ) : null}
 
-      <ul className="grid gap-3 md:grid-cols-3">
+      <ul className={cn("grid gap-3", products.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3")}>
         {products.map((product, index) => (
           <li key={product.id}>
             <Card className="h-full px-3 py-3">
@@ -170,7 +172,7 @@ export function ComparisonView({
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           {activeIndicators.map((indicator) => (
-            <Card key={indicator.key} className="px-3 py-3">
+            <Card key={indicator.key} className="h-full px-3 py-3">
               <StageChart products={products} indicator={indicator.key} />
             </Card>
           ))}
@@ -190,7 +192,7 @@ function MetricTile({
   const base = products[0]
   const meta = indicatorMeta(indicator)
   return (
-    <Card className="px-3 py-3">
+    <Card className="h-full px-3 py-3">
       <p className="text-xs text-muted-foreground">{meta.name}</p>
       <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight">
         {formatNumber(base.totals[indicator])}

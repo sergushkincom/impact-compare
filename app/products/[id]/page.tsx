@@ -34,8 +34,8 @@ export async function generateMetadata({
 function ProductFallback() {
   return (
     <main id="content" className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-8">
-      <div className="h-4 w-28 rounded-md bg-muted" />
-      <div className="h-40 rounded-xl bg-muted" />
+      <div className="h-4 w-28 rounded-md bg-muted motion-safe:animate-pulse" />
+      <div className="h-40 rounded-xl bg-muted motion-safe:animate-pulse" />
       <p className="text-sm text-muted-foreground">Loading the declaration…</p>
     </main>
   )
