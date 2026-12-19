@@ -48,6 +48,14 @@ export function Workspace({
     setOpen(false)
   }
 
+  function setBaseline(newBaseId: string) {
+    const remaining = set.map((item) => item.id).filter((id) => id !== newBaseId)
+    const href = remaining.length
+      ? `/products/${newBaseId}?with=${remaining.join(",")}`
+      : `/products/${newBaseId}`
+    router.push(href)
+  }
+
   function exportCsv() {
     const csv = comparisonToCsv(set)
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" })
@@ -75,7 +83,7 @@ export function Workspace({
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           {comparing ? (
-            <ComparisonView products={set} catalogue={products} />
+            <ComparisonView products={set} catalogue={products} onSetBaseline={setBaseline} />
           ) : (
             <ProductProfile product={product} catalogue={products} />
           )}

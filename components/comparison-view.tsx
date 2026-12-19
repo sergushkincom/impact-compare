@@ -7,6 +7,7 @@ import { DifferenceBlock } from "@/components/difference-bars"
 import { CopyComparisonLink } from "@/components/copy-comparison-link"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import {
@@ -26,9 +27,11 @@ import { cn } from "@/lib/utils"
 export function ComparisonView({
   products,
   catalogue,
+  onSetBaseline,
 }: {
   products: Product[]
   catalogue: Product[]
+  onSetBaseline: (id: string) => void
 }) {
   const [active, setActive] = useState<IndicatorKey[]>([...INDICATOR_KEYS])
   const base = products[0]
@@ -81,6 +84,18 @@ export function ComparisonView({
                   <p className="text-xs text-muted-foreground">
                     per {product.declaredUnit} · {product.method}
                   </p>
+                  {index === 0 ? null : (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="xs"
+                      className="mt-0.5 h-auto self-start px-1.5 py-1 text-xs font-normal text-muted-foreground"
+                      aria-label={`Set as baseline for ${product.name}`}
+                      onClick={() => onSetBaseline(product.id)}
+                    >
+                      Set as baseline
+                    </Button>
+                  )}
                 </div>
               </div>
             </Card>
