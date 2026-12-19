@@ -383,16 +383,16 @@ test("set as baseline swaps the comparison URL and the percentages", async ({ pa
 
   await expect(page.getByText("Percentages are against Nordic C30/37")).toBeVisible()
   await expect(page.getByText("higher than Nordic C30/37").first()).toBeVisible()
-  await expect(page.getByRole("button", { name: "Set Nordic C30/37 as baseline" })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Set as baseline for Nordic C30/37" })).toHaveCount(0)
 
-  await page.getByRole("button", { name: "Set Meridian C30/37 as baseline" }).click()
+  await page.getByRole("button", { name: "Set as baseline for Meridian C30/37" }).click()
 
   await expect(page).toHaveURL(/\/products\/mx-c30-441\?with=hv-c30-089$/)
   await expect(page.getByText("Percentages are against Meridian C30/37")).toBeVisible()
   await expect(page.getByText("lower than Meridian C30/37").first()).toBeVisible()
   await expect(page.getByRole("heading", { name: "Against Meridian C30/37" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Set Nordic C30/37 as baseline" })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Set Meridian C30/37 as baseline" })).toHaveCount(0)
+  await expect(page.getByRole("button", { name: "Set as baseline for Nordic C30/37" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Set as baseline for Meridian C30/37" })).toHaveCount(0)
 
   const cards = page.locator("ul.grid").first().locator("li")
   await expect(cards.nth(0)).toContainText("Meridian C30/37")

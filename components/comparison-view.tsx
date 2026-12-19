@@ -89,8 +89,8 @@ export function ComparisonView({
                       type="button"
                       variant="ghost"
                       size="xs"
-                      className="mt-0.5 h-auto self-start px-1.5 py-0.5 text-xs font-normal text-muted-foreground"
-                      aria-label={`Set ${product.name} as baseline`}
+                      className="mt-0.5 h-auto self-start px-1.5 py-1 text-xs font-normal text-muted-foreground"
+                      aria-label={`Set as baseline for ${product.name}`}
                       onClick={() => onSetBaseline(product.id)}
                     >
                       Set as baseline
