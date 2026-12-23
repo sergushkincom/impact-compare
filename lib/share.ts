@@ -10,7 +10,7 @@ import { axisScore, comparabilityIssues, HEADLINE_KEYS, percentDelta } from "@/l
 import { deltaWord, formatNumber, formatPercent } from "@/lib/format"
 
 /** The address the live site is shared as. */
-export const SITE_ORIGIN = "https://impact-compare.vercel.app"
+export const SITE_ORIGIN = "https://impact.sergushkin.dev"
 
 /** Nordic C30/37, the product the app opens on. */
 export const SHARE_BASE_ID = "hv-c30-089"

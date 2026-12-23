@@ -12,14 +12,14 @@ test("the site link unfurls as a large card", async ({ page }) => {
   await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", description)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+    /^https:\/\/impact\.sergushkin\.dev\/opengraph-image/,
   )
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
   await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute("content", title)
   await expect(page.locator('meta[name="twitter:description"]')).toHaveAttribute("content", description)
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
     "content",
-    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+    /^https:\/\/impact\.sergushkin\.dev\/opengraph-image/,
   )
 
   const image = await page.request.get("/opengraph-image")
@@ -39,7 +39,7 @@ test("a comparison link unfurls as the site card, pair cards stay as files", asy
   await expect(page.locator('meta[property="og:image"]')).toHaveCount(1)
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+    /^https:\/\/impact\.sergushkin\.dev\/opengraph-image/,
   )
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image")
 
@@ -62,13 +62,13 @@ test("a comparison link unfurls as the site card, pair cards stay as files", asy
   await page.goto("/products/hv-c30-089")
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+    /^https:\/\/impact\.sergushkin\.dev\/opengraph-image/,
   )
 
   await page.goto("/products/hv-c30-089?with=mx-c30-441,hv-c45-204")
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    /^https:\/\/impact-compare\.vercel\.app\/opengraph-image/,
+    /^https:\/\/impact\.sergushkin\.dev\/opengraph-image/,
   )
 })
 

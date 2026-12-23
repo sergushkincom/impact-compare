@@ -1,6 +1,6 @@
 [![CI](https://github.com/sergushkincom/impact-compare/actions/workflows/ci.yml/badge.svg)](https://github.com/sergushkincom/impact-compare/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/github/license/sergushkincom/impact-compare)](https://github.com/sergushkincom/impact-compare/blob/main/LICENSE)
-[![Live](https://img.shields.io/badge/Live-demo-0E8A16)](https://impact-compare.vercel.app)
+[![Live](https://img.shields.io/badge/Live-demo-0E8A16)](https://impact.sergushkin.dev)
 
 # Relative
 
@@ -8,7 +8,7 @@
 
 Prototype only, fictional data, not affiliated with any vendor.
 
-[Live demo →](https://impact-compare.vercel.app)
+[Live demo →](https://impact.sergushkin.dev)
 
 The project passport — what Relative is, how it is built, and the rules for changing it — is [docs/PROJECT.md](docs/PROJECT.md).
 
@@ -99,7 +99,7 @@ pnpm dev
 
 → http://localhost:3000
 
-The Live badge points at `impact-compare.vercel.app`. That address answers once the repo is connected to Vercel. Until then it is a placeholder.
+The Live badge points at `impact.sergushkin.dev`. That address answers once the repo is connected to Vercel. Until then it is a placeholder.
 
 Checks, same as CI:
 
