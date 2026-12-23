@@ -1,6 +1,6 @@
 # Relative — project passport
 
-Relative is a clickable comparison of product environmental impact, live at [https://impact-compare.vercel.app](https://impact-compare.vercel.app).
+Relative is a clickable comparison of product environmental impact, live at [https://impact.sergushkin.dev](https://impact.sergushkin.dev).
 
 **One-line promise:** show whether one construction product is actually lower-impact than another, and which part of its life makes the gap.
 
@@ -158,7 +158,7 @@ CI is `.github/workflows/ci.yml`, on pull requests and pushes to `main`: frozen 
 
 ## Status
 
-Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.vercel.app):
+Shipped and live at [https://impact.sergushkin.dev](https://impact.sergushkin.dev):
 
 - Profile, compare dialog, and comparison for a fixed catalogue of twenty fictional products.
 - Fair-ranking check on category, declared unit, and method, with the chart left visible.
@@ -176,7 +176,7 @@ Shipped and live at [https://impact-compare.vercel.app](https://impact-compare.v
 - Two compared products sit in two columns. Copy comparison link sits beside the heading.
 - On a narrow screen the comparison header wraps, the charts stay inside the page, and the compare dialog keeps Confirm in a pinned footer.
 - Cost guard in CI: no middleware or proxy, no force-dynamic, images stay unoptimized.
-- A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. `app/products/[id]/with/[other]/opengraph-image.tsx` draws a pair card: those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. Every comparable pair is built as a file at `/products/<id>/with/<other>/opengraph-image`. The site is a static export, so `?with=` is read in the browser and the head tags cannot change with it: every product page, with or without a comparison, shares the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact-compare.vercel.app`, so the image URL is absolute.
+- A share card for the site link, and one for a comparison link. `app/opengraph-image.tsx` draws the site card: the Relative mark, Nordic C30/37 against Meridian C30/37, and the line that every figure is fictional. `app/products/[id]/with/[other]/opengraph-image.tsx` draws a pair card: those two names, a mini radar scaled to the pair, and the three headline figures from the catalogue. Every comparable pair is built as a file at `/products/<id>/with/<other>/opengraph-image`. The site is a static export, so `?with=` is read in the browser and the head tags cannot change with it: every product page, with or without a comparison, shares the site card. The root metadata sets the title, the description, the Open Graph fields, and a Twitter large-image card. `metadataBase` is `https://impact.sergushkin.dev`, so the image URL is absolute.
 
 No open GitHub issues.
 
