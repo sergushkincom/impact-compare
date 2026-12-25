@@ -44,10 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} dark h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} dark h-full overflow-hidden`}
       suppressHydrationWarning
     >
-      <body className="min-h-full bg-background text-foreground antialiased">
+      <body className="h-full overflow-hidden bg-background text-foreground antialiased">
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <TooltipProvider>
           <a
