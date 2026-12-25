@@ -1,10 +1,11 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
 import { IndicatorRadar, SERIES_COLOR, StageChart } from "@/components/charts"
 import { DifferenceBlock } from "@/components/difference-bars"
 import { CopyComparisonLink } from "@/components/copy-comparison-link"
+import { LeaderBadge, LeaderSummaryCard } from "@/components/leader-summary"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -21,7 +22,9 @@ import {
   unitFor,
 } from "@/data/types"
 import { percentDelta, warningCopy } from "@/lib/compare"
+import { differenceRows, spokenName } from "@/lib/difference"
 import { deltaWord, formatNumber, formatPercent, formatQuantity } from "@/lib/format"
+import { leaderSummary } from "@/lib/leader"
 import { cn } from "@/lib/utils"
 
 export function ComparisonView({
@@ -34,12 +37,28 @@ export function ComparisonView({
   onSetBaseline: (id: string) => void
 }) {
   const [active, setActive] = useState<IndicatorKey[]>([...INDICATOR_KEYS])
+  const [lit, setLit] = useState<IndicatorKey | null>(null)
   const base = products[0]
   const warning = warningCopy(products)
   const activeIndicators = useMemo(
     () => INDICATORS.filter((indicator) => active.includes(indicator.key)),
     [active],
   )
+  const summary = useMemo(() => leaderSummary(products, active), [products, active])
+  const chipLeaders = useMemo(
+    () => differenceRows(products, INDICATOR_KEYS),
+    [products],
+  )
+  const chipReadings = useMemo(
+    () => products.map((product) => ({ id: product.id, name: product.name, value: 0 })),
+    [products],
+  )
+
+  useEffect(() => {
+    if (!lit) return
+    const timer = window.setTimeout(() => setLit(null), 420)
+    return () => window.clearTimeout(timer)
+  }, [lit])
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
@@ -105,6 +124,8 @@ export function ComparisonView({
         ))}
       </ul>
 
+      <LeaderSummaryCard products={products} summary={summary} />
+
       <DifferenceBlock products={products} keys={active} />
 
       <section className="flex flex-col gap-3" aria-labelledby="deltas-heading">
@@ -113,7 +134,12 @@ export function ComparisonView({
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {activeIndicators.map((indicator) => (
-            <MetricTile key={indicator.key} indicator={indicator.key} products={products} />
+            <div
+              key={indicator.key}
+              className={cn("metric-swap", lit === indicator.key && "metric-lit")}
+            >
+              <MetricTile indicator={indicator.key} products={products} />
+            </div>
           ))}
         </div>
       </section>
@@ -136,24 +162,44 @@ export function ComparisonView({
             onValueChange={(next) => {
               const ordered = INDICATOR_KEYS.filter((key) => next.includes(key))
               if (ordered.length === 0) return
+              const changed =
+                ordered.find((key) => !active.includes(key)) ??
+                active.find((key) => !ordered.includes(key)) ??
+                null
               setActive(ordered)
+              setLit(changed)
             }}
             spacing={1}
-            className="w-full flex-col items-stretch"
+            className="w-full min-w-0 flex-col items-stretch"
             aria-label="Indicators on the comparison"
           >
-            {INDICATORS.map((indicator) => (
-              <ToggleGroupItem
-                key={indicator.key}
-                value={indicator.key}
-                aria-label={indicator.name}
-                variant="outline"
-                className="h-auto w-full justify-start py-1.5 whitespace-normal"
-              >
-                {indicator.short}
-                <span className="text-muted-foreground">{indicator.name}</span>
-              </ToggleGroupItem>
-            ))}
+            {INDICATORS.map((indicator) => {
+              const row = chipLeaders.find((item) => item.key === indicator.key)
+              const winnerIndex = products.findIndex((product) => product.id === row?.winnerId)
+              return (
+                <ToggleGroupItem
+                  key={indicator.key}
+                  value={indicator.key}
+                  aria-label={
+                    row?.winnerId
+                      ? `${indicator.name}, ${spokenName(row.winnerId, chipReadings)} leads`
+                      : indicator.name
+                  }
+                  variant="outline"
+                  data-metric={indicator.key}
+                  data-lit={lit === indicator.key ? "true" : undefined}
+                  className="indicator-chip h-auto w-full min-w-0 justify-start gap-2 py-1.5 whitespace-normal"
+                >
+                  <span className="shrink-0">{indicator.short}</span>
+                  <span className="min-w-0 truncate text-muted-foreground">{indicator.name}</span>
+                  <LeaderBadge
+                    name={row?.winnerId ? spokenName(row.winnerId, chipReadings) : null}
+                    seriesIndex={winnerIndex}
+                    fair={row?.fair ?? true}
+                  />
+                </ToggleGroupItem>
+              )
+            })}
           </ToggleGroup>
           <p className="text-xs leading-relaxed text-muted-foreground">
             At least one stays on. Turning an indicator off removes it from the difference, the radar, the tiles and the stage charts.
@@ -172,7 +218,10 @@ export function ComparisonView({
         </div>
         <div className="grid gap-4 lg:grid-cols-2">
           {activeIndicators.map((indicator) => (
-            <Card key={indicator.key} className="h-full px-3 py-3">
+            <Card
+              key={indicator.key}
+              className={cn("metric-swap h-full px-3 py-3", lit === indicator.key && "metric-lit")}
+            >
               <StageChart products={products} indicator={indicator.key} />
             </Card>
           ))}

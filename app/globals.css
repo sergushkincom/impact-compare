@@ -102,6 +102,44 @@ html {
   }
 }
 
+/* Indicator chips ease into the pressed state. A switch lights the chip and
+   the matching tile or stage card, then the wash fades. */
+.indicator-chip {
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out,
+    border-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+
+.indicator-chip[data-lit="true"] {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 45%, transparent);
+}
+
+.metric-swap {
+  animation: surface-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.metric-lit {
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 18%, transparent);
+  transition: box-shadow 220ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator-chip,
+  .metric-lit {
+    transition: none;
+  }
+
+  .metric-swap {
+    animation: none;
+  }
+
+  .indicator-chip[data-lit="true"] {
+    box-shadow: none;
+  }
+}
+
 .radar-axis:focus-visible text {
   outline: 2px solid var(--ring);
   outline-offset: 3px;

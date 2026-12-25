@@ -1,7 +1,7 @@
 "use client"
 
 import { Info } from "lucide-react"
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 import { absoluteRowId, IndicatorRadar, radarAxisId, StageChart, type MetricLink } from "@/components/charts"
 import { MaterialSwatch } from "@/components/swatch"
@@ -120,6 +120,13 @@ export function ProductProfile({
   catalogue: Product[]
 }) {
   const [stageKey, setStageKey] = useState<IndicatorKey>("gwp")
+  const [chipLit, setChipLit] = useState(false)
+
+  useEffect(() => {
+    if (!chipLit) return
+    const timer = window.setTimeout(() => setChipLit(false), 420)
+    return () => window.clearTimeout(timer)
+  }, [chipLit, stageKey])
   const shares = product.sources.map((source) => source.shares[stageKey])
   const percents = percentShares(shares)
   const ranked = product.sources
@@ -203,20 +210,31 @@ export function ProductProfile({
             value={[stageKey]}
             onValueChange={(next) => {
               const value = next[0]
-              if (value) setStageKey(value as IndicatorKey)
+              if (!value || value === stageKey) return
+              setStageKey(value as IndicatorKey)
+              setChipLit(true)
             }}
             spacing={1}
             className="flex-wrap"
             aria-label="Indicator shown on the stage chart"
           >
             {INDICATORS.map((indicator) => (
-              <ToggleGroupItem key={indicator.key} value={indicator.key} aria-label={indicator.name} size="sm" variant="outline">
+              <ToggleGroupItem
+                key={indicator.key}
+                value={indicator.key}
+                aria-label={indicator.name}
+                size="sm"
+                variant="outline"
+                data-metric={indicator.key}
+                data-lit={chipLit && stageKey === indicator.key ? "true" : undefined}
+                className="indicator-chip"
+              >
                 {indicator.short}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </div>
-        <Card className="px-4 py-4">
+        <Card key={stageKey} className="metric-swap px-4 py-4">
           <StageChart products={[product]} indicator={stageKey} />
         </Card>
         <div className="flex flex-col gap-3">
