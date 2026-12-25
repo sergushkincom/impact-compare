@@ -500,6 +500,59 @@ test("comparison and the compare dialog stay usable on a narrow screen", async (
   await expect(page.getByRole("heading", { level: 1, name: "Comparison" })).toBeVisible()
 })
 
+test("the comparison names who is leading and badges the indicator chips", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const summary = page.getByRole("region", { name: "Who is leading" })
+  await expect(summary).toBeVisible()
+  await expect(summary).toHaveAttribute("data-fair", "true")
+  await expect(summary).toContainText(
+    "Nordic is lower on 7 of 8 indicators, the biggest gap is 22% less minerals.",
+  )
+
+  const warming = page.getByRole("button", { name: "Global warming, Nordic leads" })
+  const water = page.getByRole("button", { name: "Water deprivation, Meridian leads" })
+  await expect(warming.getByText("Nordic")).toBeVisible()
+  await expect(water.getByText("Meridian")).toBeVisible()
+
+  await water.click()
+  await expect(summary).toContainText(
+    "Nordic is lower on 7 of 7 indicators, the biggest gap is 22% less minerals.",
+  )
+  await expect(page.locator("[data-indicator=wdp]")).toHaveCount(0)
+
+  await page.setViewportSize({ width: 390, height: 800 })
+  await expect(summary).toBeVisible()
+  await expect(warming.getByText("Nordic")).toBeVisible()
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(1)
+})
+
+test("an unfair comparison does not style the leading card as a win", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-slab-200")
+  const summary = page.getByRole("region", { name: "Who is leading" })
+  await expect(summary).toHaveAttribute("data-fair", "false")
+  await expect(summary).toContainText("not the same basis")
+  await expect(summary.locator("p")).toHaveClass(/text-worse/)
+})
+
+test("switching a stage indicator fades the chart, and reduced motion skips it", async ({ page }) => {
+  await page.goto("/products/hv-c30-089")
+  const ozone = page.getByRole("button", { name: "Ozone depletion" })
+  await ozone.click()
+  await expect(ozone).toHaveAttribute("data-lit", "true")
+  const fade = await page.locator(".metric-swap").evaluate((element) => getComputedStyle(element).animationName)
+  expect(fade).toBe("surface-in")
+
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.reload()
+  await page.getByRole("button", { name: "Ozone depletion" }).click()
+  const snapped = await page.locator(".metric-swap").evaluate((element) => getComputedStyle(element).animationName)
+  expect(snapped).toBe("none")
+})
+
 test("copy comparison link sits beside the heading", async ({ page }) => {
   await page.goto("/products/hv-c30-089?with=mx-c30-441")
   const heading = page.getByRole("heading", { level: 1, name: "Comparison" })
