@@ -22,12 +22,13 @@ const link =
 
 /**
  * The prototype line stays as it is. The links sit beside it on a wide screen
- * and in a thin row under it on a narrow one, in the page flow.
+ * and in a thin row under it on a narrow one. The bar stays at the bottom of
+ * the viewport; the page content scrolls above it.
  */
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-border">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:py-8">
+    <footer className="shrink-0 border-t border-border bg-background pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-2 px-4 py-2.5 text-xs text-muted-foreground lg:flex-row lg:items-center lg:justify-between lg:gap-6">
         <p className="min-w-0 leading-relaxed">
           Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor.
         </p>

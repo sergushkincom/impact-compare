@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test"
+import { expect, test, type Locator } from "@playwright/test"
 
 test("the site link unfurls as a large card", async ({ page }) => {
   await page.goto("/")
@@ -146,8 +146,10 @@ test("metric highlight skips the fade when motion is reduced", async ({ page }) 
 test("the footer keeps the prototype line and links the project", async ({ page }) => {
   const disclaimer = "Relative is a design prototype. Every figure is fictional. Not affiliated with any vendor."
 
-  async function expectLinks() {
+  async function expectPinnedFooter() {
     await expect(page.getByText(disclaimer)).toBeVisible()
+    const footer = page.locator("footer")
+    await expect(footer).toBeVisible()
     const nav = page.getByRole("navigation", { name: "About this project" })
     const github = nav.getByRole("link", { name: "GitHub" })
     const readme = nav.getByRole("link", { name: "README" })
@@ -168,29 +170,73 @@ test("the footer keeps the prototype line and links the project", async ({ page 
     expect(placement.position).not.toBe("sticky")
     expect(placement.height).toBeGreaterThanOrEqual(32)
     expect(placement.height).toBeLessThanOrEqual(36)
+    const viewport = page.viewportSize()
+    expect(viewport).not.toBeNull()
+    const footerBox = await footer.boundingBox()
     const main = await page.locator("main").boundingBox()
+    expect(footerBox).not.toBeNull()
     expect(main).not.toBeNull()
+    expect(footerBox!.y).toBeGreaterThanOrEqual(0)
+    expect(footerBox!.y + footerBox!.height).toBeGreaterThanOrEqual((viewport?.height ?? 0) - 1)
+    expect(footerBox!.y + footerBox!.height).toBeLessThanOrEqual((viewport?.height ?? 0) + 1)
     expect(placement.top).toBeGreaterThanOrEqual((main?.y ?? 0) + (main?.height ?? 0) - 1)
+    expect(footerBox!.y).toBeGreaterThanOrEqual((main?.y ?? 0) + (main?.height ?? 0) - 1)
+    const pageScroll = await page.evaluate(() => window.scrollY)
+    expect(pageScroll).toBe(0)
+    const documentHeight = await page.evaluate(() => document.documentElement.scrollHeight)
+    expect(documentHeight).toBeLessThanOrEqual((viewport?.height ?? 0) + 1)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(overflow).toBeLessThanOrEqual(1)
   }
 
+  async function expectLastContentReachable(last: Locator) {
+    const main = page.locator("main")
+    await main.evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+    })
+    await expect(last).toBeVisible()
+    const lastBox = await last.boundingBox()
+    const footerBox = await page.locator("footer").boundingBox()
+    expect(lastBox).not.toBeNull()
+    expect(footerBox).not.toBeNull()
+    expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual((footerBox?.y ?? 0) + 1)
+    await expectPinnedFooter()
+  }
+
   await page.goto("/products/hv-c30-089")
-  await expectLinks()
+  await expect(page.getByRole("heading", { level: 1, name: "Nordic C30/37" })).toBeVisible()
+  await expectPinnedFooter()
   const credit = page.getByRole("link", { name: "Built by Denys Sergushkin" })
   await credit.hover()
   await expect(credit).toHaveCSS("text-decoration-line", "underline")
   await credit.focus()
   const ring = await credit.evaluate((el) => getComputedStyle(el).boxShadow)
   expect(ring).not.toBe("none")
+  await expectLastContentReachable(
+    page.getByText("Shares of this indicator only. They are part of the fictional declaration, and they will not match the shape of a different indicator."),
+  )
+
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  await expect(page.getByRole("heading", { level: 1, name: "Comparison" })).toBeVisible()
+  await expectPinnedFooter()
+  await expectLastContentReachable(page.locator("section[aria-labelledby='gap-heading']").locator("[data-slot=card]").last())
 
   await page.setViewportSize({ width: 320, height: 700 })
-  await expectLinks()
+  await page.goto("/products/hv-c30-089")
+  await expect(page.getByRole("heading", { level: 1, name: "Nordic C30/37" })).toBeVisible()
+  await expectPinnedFooter()
+  await expectLastContentReachable(
+    page.getByText("Shares of this indicator only. They are part of the fictional declaration, and they will not match the shape of a different indicator."),
+  )
+
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  await expect(page.getByRole("heading", { level: 1, name: "Comparison" })).toBeVisible()
+  await expectPinnedFooter()
 
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto("/products/does-not-exist")
   await expect(page.getByRole("heading", { name: "That product is not in the library" })).toBeVisible()
-  await expectLinks()
+  await expectPinnedFooter()
 })
 
 test("copy comparison link confirms, stays put, and recovers", async ({ page, context }) => {

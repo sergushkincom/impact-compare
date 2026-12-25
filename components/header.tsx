@@ -19,7 +19,7 @@ export function AppHeader({
   onExport?: () => void
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background">
+    <header className="sticky top-0 z-40 shrink-0 border-b border-border bg-background">
       <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:py-0">
         <Link href={`/products/${product.id}`} className="flex items-center gap-2 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
           <span aria-hidden className="size-2.5 rounded-full bg-series-1" />

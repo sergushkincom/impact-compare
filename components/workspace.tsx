@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import { motion, useReducedMotion } from "motion/react"
 
@@ -33,6 +33,12 @@ export function Workspace({
   const reduce = useReducedMotion()
   const hydrated = useHydrated()
   const [open, setOpen] = useState(false)
+  const scroller = useRef<HTMLElement>(null)
+  const viewKey = withIds.length ? `compare-${baseId}-${withIds.join("-")}` : `profile-${baseId}`
+
+  useEffect(() => {
+    scroller.current?.scrollTo(0, 0)
+  }, [viewKey])
 
   if (!base) return null
   const product = base
@@ -68,14 +74,14 @@ export function Workspace({
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="relative flex h-dvh flex-col overflow-hidden">
       <AppHeader
         product={product}
         comparing={comparing}
         onCompare={() => setOpen(true)}
         onExport={comparing ? exportCsv : undefined}
       />
-      <main id="content" className="flex-1">
+      <main id="content" ref={scroller} className="relative min-h-0 flex-1 overflow-y-auto">
         <motion.div
           key={comparing ? `compare-${set.map((item) => item.id).join("-")}` : `profile-${product.id}`}
           initial={!hydrated || reduce ? false : { opacity: 0, y: 8 }}
