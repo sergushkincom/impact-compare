@@ -522,8 +522,9 @@ test("the comparison names who is leading and badges the indicator chips", async
   await expect(page.locator("[data-indicator=wdp]")).toHaveCount(0)
 
   await page.setViewportSize({ width: 390, height: 800 })
-  await expect(summary).toBeVisible()
-  await expect(warming.getByText("Nordic")).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole("region", { name: "Who is leading" })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Global warming, Nordic leads" }).getByText("Nordic")).toBeVisible()
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
@@ -540,7 +541,8 @@ test("an unfair comparison does not style the leading card as a win", async ({ p
 
 test("switching a stage indicator fades the chart, and reduced motion skips it", async ({ page }) => {
   await page.goto("/products/hv-c30-089")
-  const ozone = page.getByRole("button", { name: "Ozone depletion" })
+  const chips = page.getByRole("group", { name: "Indicator shown on the stage chart" })
+  const ozone = chips.getByRole("button", { name: "Ozone depletion" })
   await ozone.click()
   await expect(ozone).toHaveAttribute("data-lit", "true")
   const fade = await page.locator(".metric-swap").evaluate((element) => getComputedStyle(element).animationName)
@@ -548,7 +550,10 @@ test("switching a stage indicator fades the chart, and reduced motion skips it",
 
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.reload()
-  await page.getByRole("button", { name: "Ozone depletion" }).click()
+  await page
+    .getByRole("group", { name: "Indicator shown on the stage chart" })
+    .getByRole("button", { name: "Ozone depletion" })
+    .click()
   const snapped = await page.locator(".metric-swap").evaluate((element) => getComputedStyle(element).animationName)
   expect(snapped).toBe("none")
 })

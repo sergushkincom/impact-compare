@@ -170,7 +170,7 @@ export function ComparisonView({
               setLit(changed)
             }}
             spacing={1}
-            className="w-full flex-col items-stretch"
+            className="w-full min-w-0 flex-col items-stretch"
             aria-label="Indicators on the comparison"
           >
             {INDICATORS.map((indicator) => {
@@ -188,10 +188,10 @@ export function ComparisonView({
                   variant="outline"
                   data-metric={indicator.key}
                   data-lit={lit === indicator.key ? "true" : undefined}
-                  className="indicator-chip h-auto w-full justify-start gap-2 py-1.5 whitespace-normal"
+                  className="indicator-chip h-auto w-full min-w-0 justify-start gap-2 py-1.5 whitespace-normal"
                 >
-                  {indicator.short}
-                  <span className="text-muted-foreground">{indicator.name}</span>
+                  <span className="shrink-0">{indicator.short}</span>
+                  <span className="min-w-0 truncate text-muted-foreground">{indicator.name}</span>
                   <LeaderBadge
                     name={row?.winnerId ? spokenName(row.winnerId, chipReadings) : null}
                     seriesIndex={winnerIndex}

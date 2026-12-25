@@ -16,12 +16,12 @@ export function LeaderSummaryCard({
   const leaderIndex = products.findIndex((product) => product.id === summary.leaderIds[0])
 
   return (
-    <section aria-labelledby="leader-heading">
-      <Card
-        className="px-3 py-3"
-        data-fair={summary.fair ? "true" : "false"}
-        data-leader={summary.leaderIds[0] ?? ""}
-      >
+    <section
+      aria-labelledby="leader-heading"
+      data-fair={summary.fair ? "true" : "false"}
+      data-leader={summary.leaderIds[0] ?? ""}
+    >
+      <Card className="px-3 py-3">
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h2 id="leader-heading" className="text-base font-medium">
@@ -63,7 +63,7 @@ export function LeaderBadge({
     <span
       data-slot="leader-badge"
       className={cn(
-        "ml-auto inline-flex h-5 max-w-[7.5rem] shrink-0 items-center gap-1 truncate rounded-4xl border px-1.5 text-[10px] font-medium tracking-wide",
+        "ml-auto inline-flex h-5 max-w-[6.5rem] shrink-0 items-center gap-1 truncate rounded-4xl border px-1.5 text-[10px] font-medium tracking-wide",
         fair && name && "border-transparent bg-muted text-foreground",
         (!fair || !name) && "border-border text-muted-foreground",
         !fair && "text-worse",
