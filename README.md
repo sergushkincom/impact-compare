@@ -22,7 +22,7 @@ The project passport — what Relative is, how it is built, and the rules for ch
 2. Read the three headlines, then the radar. The centre is the lowest peer, not a score out of 100.
 3. Press **Compare**. Open **Public database**, search `Meridian`, tick **Meridian C30/37**.
 4. The tiles say how far it sits from Nordic. The stage bars say whether the gap is raw materials, transport, or the plant.
-5. Press **Copy comparison link**, beside the heading. The selection is the URL: `/products/hv-c30-089?with=mx-c30-441`.
+5. Press **Copy comparison link**, beside the heading. The selection is the URL: `/products/hv-c30-089?with=mx-c30-441`. Turn an indicator off and the address gains `&show=` with the ones still on.
 
 To see the warning, compare Nordic with **Ostmark CEM I 42.5** or **Meridian slab 200 mm**. Different category, unit, or method, and the percentages stop pretending to be a ranking.
 

@@ -10,7 +10,8 @@ import { ComparisonView } from "@/components/comparison-view"
 import { ProductProfile } from "@/components/product-profile"
 import { SiteFooter } from "@/components/site-footer"
 import { getProduct, products } from "@/data/seed"
-import { comparisonToCsv, resolveComparison } from "@/lib/compare"
+import type { IndicatorKey } from "@/data/types"
+import { comparisonHref, comparisonToCsv, resolveComparison } from "@/lib/compare"
 
 function subscribeHydration() {
   return () => {}
@@ -24,9 +25,11 @@ function useHydrated() {
 export function Workspace({
   baseId,
   withIds,
+  shown,
 }: {
   baseId: string
   withIds: string[]
+  shown: IndicatorKey[]
 }) {
   const base = getProduct(baseId)
   const router = useRouter()
@@ -47,19 +50,18 @@ export function Workspace({
   const comparing = set.length > 1
 
   function confirm(ids: string[]) {
-    const href = ids.length
-      ? `/products/${product.id}?with=${ids.join(",")}`
-      : `/products/${product.id}`
-    router.push(href)
+    router.push(comparisonHref(product.id, ids, shown))
     setOpen(false)
   }
 
   function setBaseline(newBaseId: string) {
     const remaining = set.map((item) => item.id).filter((id) => id !== newBaseId)
-    const href = remaining.length
-      ? `/products/${newBaseId}?with=${remaining.join(",")}`
-      : `/products/${newBaseId}`
-    router.push(href)
+    router.push(comparisonHref(newBaseId, remaining, shown))
+  }
+
+  // Replaces the address instead of adding to history, so Back still leaves the comparison.
+  function showIndicators(next: IndicatorKey[]) {
+    window.history.replaceState(null, "", comparisonHref(product.id, withIds, next))
   }
 
   function exportCsv() {
@@ -89,7 +91,13 @@ export function Workspace({
           transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         >
           {comparing ? (
-            <ComparisonView products={set} catalogue={products} onSetBaseline={setBaseline} />
+            <ComparisonView
+              products={set}
+              catalogue={products}
+              active={shown}
+              onActiveChange={showIndicators}
+              onSetBaseline={setBaseline}
+            />
           ) : (
             <ProductProfile product={product} catalogue={products} />
           )}

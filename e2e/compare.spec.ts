@@ -354,7 +354,7 @@ test("difference bars name the winner and grow again when the products change", 
   await dialog.getByRole("checkbox", { name: /Harbour C25\/30/ }).check()
   await dialog.getByRole("button", { name: "Compare 2 products" }).click()
 
-  await expect(page).toHaveURL(/\/products\/hv-c30-089\?with=hv-c25-110$/)
+  await expect(page).toHaveURL(/\/products\/hv-c30-089\?with=hv-c25-110&show=gwp,ap,ep,pocp,adpe,adpf,wdp$/)
   const nextWarming = page.locator("[data-indicator=gwp]")
   await expect(nextWarming).toContainText("20% less CO₂ with Harbour")
   const nextBar = nextWarming.locator(".difference-bar")
@@ -557,4 +557,24 @@ test("copy comparison link sits beside the heading", async ({ page }) => {
   expect(buttonBox!.x).toBeGreaterThan(headingBox!.x + headingBox!.width - 1)
   expect(buttonBox!.x).toBeLessThan(headingBox!.x + headingBox!.width + 48)
   expect(Math.abs(buttonBox!.y - headingBox!.y)).toBeLessThan(16)
+})
+
+test("the chosen indicators stay in the link", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  const ozone = page.getByRole("button", { name: "Ozone depletion" })
+  const warming = page.getByRole("button", { name: "Global warming" })
+  await ozone.click()
+  await expect(page).toHaveURL(/\?with=mx-c30-441&show=gwp,ap,ep,pocp,adpe,adpf,wdp$/)
+
+  await page.reload()
+  await expect(ozone).toHaveAttribute("aria-pressed", "false")
+  await expect(warming).toHaveAttribute("aria-pressed", "true")
+  await expect(page.locator("[data-indicator=odp]")).toHaveCount(0)
+
+  await page.getByRole("button", { name: /Set as baseline/ }).click()
+  await expect(page).toHaveURL(/\/products\/mx-c30-441\?with=hv-c30-089&show=gwp,ap,/)
+  await expect(ozone).toHaveAttribute("aria-pressed", "false")
+
+  await ozone.click()
+  await expect(page).toHaveURL(/\/products\/mx-c30-441\?with=hv-c30-089$/)
 })
