@@ -139,6 +139,25 @@ export function parseComparisonIds(
   return out
 }
 
+/** Indicators named in `?show=`, in the usual order. No valid name means all of them. */
+export function parseShownIndicators(raw: string | string[] | undefined): IndicatorKey[] {
+  const text = Array.isArray(raw) ? raw.join(",") : (raw ?? "")
+  const named = new Set(text.split(",").map((part) => part.trim().toLowerCase()))
+  const shown = INDICATOR_KEYS.filter((key) => named.has(key))
+  return shown.length > 0 ? shown : [...INDICATOR_KEYS]
+}
+
+/** The address of a comparison. `show` is there only when an indicator is turned off. */
+export function comparisonHref(
+  baseId: string,
+  otherIds: readonly string[],
+  shown: readonly IndicatorKey[] = INDICATOR_KEYS,
+): string {
+  if (otherIds.length === 0) return `/products/${baseId}`
+  const show = shown.length < INDICATOR_KEYS.length ? `&show=${shown.join(",")}` : ""
+  return `/products/${baseId}?with=${otherIds.join(",")}${show}`
+}
+
 export function resolveComparison(
   base: Product,
   otherIds: readonly string[],

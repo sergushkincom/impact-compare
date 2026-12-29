@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 
 import { IndicatorRadar, SERIES_COLOR, StageChart } from "@/components/charts"
 import { DifferenceBlock } from "@/components/difference-bars"
@@ -27,13 +27,17 @@ import { cn } from "@/lib/utils"
 export function ComparisonView({
   products,
   catalogue,
+  active,
+  onActiveChange,
   onSetBaseline,
 }: {
   products: Product[]
   catalogue: Product[]
+  /** Indicators turned on. Kept in the address, so a copied link shows the same ones. */
+  active: IndicatorKey[]
+  onActiveChange: (next: IndicatorKey[]) => void
   onSetBaseline: (id: string) => void
 }) {
-  const [active, setActive] = useState<IndicatorKey[]>([...INDICATOR_KEYS])
   const base = products[0]
   const warning = warningCopy(products)
   const activeIndicators = useMemo(
@@ -136,7 +140,7 @@ export function ComparisonView({
             onValueChange={(next) => {
               const ordered = INDICATOR_KEYS.filter((key) => next.includes(key))
               if (ordered.length === 0) return
-              setActive(ordered)
+              onActiveChange(ordered)
             }}
             spacing={1}
             className="w-full flex-col items-stretch"

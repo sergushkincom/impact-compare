@@ -49,7 +49,7 @@ Timber can show a negative global-warming total because of biogenic carbon. The 
 | --- | --- |
 | `/` | Redirects to the house product, `/products/hv-c30-089` (Nordic C30/37). |
 | `/products/[id]` | The profile of one declaration. |
-| `/products/[id]?with=id[,id]` | The comparison. The path product is the base. At most two other known ids. The base, unknowns, and duplicates are dropped. |
+| `/products/[id]?with=id[,id]` | The comparison. The path product is the base. At most two other known ids. The base, unknowns, and duplicates are dropped. `&show=gwp,wdp` names the indicators that are on. Without it, or with no known name, all eight are on. |
 | Unknown id | Not-found page. The catalogue is the twenty products shipped with the prototype. A link opens Nordic C30/37. |
 
 **Profile.** Identity card: material swatch, category, library (own or public), product id, summary, manufacturer, declared unit, method, and the line "modules A1–A3 · fictional figures". Three headlines: global warming, fossil energy, water deprivation. An eight-axis radar beside a table of the absolute figures. Hovering or focusing an axis, its label, or the matching row highlights both. A stage chart for one indicator at a time (toggle by short name: GWP, ODP, AP, EP, POCP, ADPe, ADPf, WDP), and a bar list of where that indicator comes from (cement, kiln fuel, and so on). A tooltip states that use and end of life are outside these figures.
@@ -162,7 +162,7 @@ Shipped and live at [https://impact.sergushkin.dev](https://impact.sergushkin.de
 
 - Profile, compare dialog, and comparison for a fixed catalogue of twenty fictional products.
 - Fair-ranking check on category, declared unit, and method, with the chart left visible.
-- Shareable comparison URL, a copy button beside the comparison heading, CSV export, dark/light theme.
+- Shareable comparison URL, including which indicators are turned on, a copy button beside the comparison heading, CSV export, dark/light theme.
 - **Set as baseline** on each non-base comparison card. The URL becomes `/products/<newBase>?with=<remaining>`, percentages recompute against that product, and the back button restores the previous base.
 - Copy comparison link draws a check and reads "Link copied" for about two seconds, then returns, without changing width. A clipboard failure reads "Couldn't copy". Both results are announced. Reduced motion snaps to the final icon.
 - Eight indicators, peer-scaled radar, A1–A3 stage charts, source breakdown on the profile.

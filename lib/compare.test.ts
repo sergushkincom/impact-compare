@@ -6,12 +6,15 @@ import {
   comparabilityIssues,
   comparisonToCsv,
   filterProducts,
+  comparisonHref,
   parseComparisonIds,
+  parseShownIndicators,
   percentDelta,
   resolveComparison,
   tabCounts,
   warningCopy,
 } from "@/lib/compare"
+import { INDICATOR_KEYS } from "@/data/types"
 import { percentShares } from "@/lib/format"
 
 describe("percentDelta", () => {
@@ -124,6 +127,23 @@ describe("selection", () => {
     const nordic = getProduct("hv-c30-089")!
     const set = resolveComparison(nordic, ["mx-c30-441", "missing", "hv-c30-089"], getProduct)
     expect(set.map((item) => item.id)).toEqual(["hv-c30-089", "mx-c30-441"])
+  })
+})
+
+describe("indicators in the address", () => {
+  it("shows all of them when none is named", () => {
+    expect(parseShownIndicators(undefined)).toEqual([...INDICATOR_KEYS])
+    expect(parseShownIndicators("nope,")).toEqual([...INDICATOR_KEYS])
+  })
+
+  it("keeps the usual order and drops unknown names", () => {
+    expect(parseShownIndicators("WDP,nope,gwp,gwp")).toEqual(["gwp", "wdp"])
+  })
+
+  it("adds show only when an indicator is off", () => {
+    expect(comparisonHref("a", ["b", "c"])).toBe("/products/a?with=b,c")
+    expect(comparisonHref("a", ["b"], ["gwp", "wdp"])).toBe("/products/a?with=b&show=gwp,wdp")
+    expect(comparisonHref("a", [], ["gwp"])).toBe("/products/a")
   })
 })
 
