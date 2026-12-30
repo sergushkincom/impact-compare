@@ -5,6 +5,7 @@ import { useMemo } from "react"
 import { IndicatorRadar, SERIES_COLOR, StageChart } from "@/components/charts"
 import { DifferenceBlock } from "@/components/difference-bars"
 import { CopyComparisonLink } from "@/components/copy-comparison-link"
+import { SankeyFlowChart } from "@/components/sankey-flow"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -160,7 +161,7 @@ export function ComparisonView({
             ))}
           </ToggleGroup>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            At least one stays on. Turning an indicator off removes it from the difference, the radar, the tiles and the stage charts.
+            At least one stays on. Turning an indicator off removes it from the difference, the radar, the tiles, the flow chart and the stage charts.
           </p>
         </div>
       </section>
@@ -171,9 +172,10 @@ export function ComparisonView({
             Where the difference comes from
           </h2>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            Each chart is one indicator, so kilograms of CO2e are never drawn on the same axis as a trace gas. A1 is raw materials, A2 transport to the plant, A3 manufacturing.
+            Each chart is one indicator, so kilograms of CO2e are never drawn on the same axis as a trace gas. A1 is raw materials, A2 transport to the plant, A3 manufacturing. The flow chart draws those stages as bands into each product. Band width is the stage contribution.
           </p>
         </div>
+        <SankeyFlowChart products={products} active={active} />
         <div className="grid gap-4 lg:grid-cols-2">
           {activeIndicators.map((indicator) => (
             <Card key={indicator.key} className="h-full px-3 py-3">
