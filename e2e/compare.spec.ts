@@ -559,6 +559,49 @@ test("copy comparison link sits beside the heading", async ({ page }) => {
   expect(Math.abs(buttonBox!.y - headingBox!.y)).toBeLessThan(16)
 })
 
+test("the flow chart draws stage bands into each product", async ({ page }) => {
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+
+  const flow = page.locator("[data-sankey=gwp].sankey-flow")
+  await expect(flow).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Where the difference comes from" })).toBeVisible()
+  await expect(flow.locator(".sankey-link")).toHaveCount(6)
+  await expect(page.getByRole("img", { name: /Nordic C30\/37/ })).toBeVisible()
+  await expect(page.getByRole("img", { name: /Meridian C30\/37/ })).toBeVisible()
+
+  const nordicA1 = await flow
+    .locator('.sankey-link[data-product="hv-c30-089"][data-stage="A1"]')
+    .evaluate((path) => path.getBoundingClientRect().height)
+  const meridianA1 = await flow
+    .locator('.sankey-link[data-product="mx-c30-441"][data-stage="A1"]')
+    .evaluate((path) => path.getBoundingClientRect().height)
+  expect(meridianA1).toBeGreaterThan(nordicA1)
+
+  await page.getByRole("button", { name: "Flow WDP" }).click()
+  await expect(page.locator("[data-sankey=wdp].sankey-flow")).toBeVisible()
+  await expect(page.locator("[data-sankey=gwp].sankey-flow")).toHaveCount(0)
+})
+
+test("the flow chart leaves a negative timber stage off the bands", async ({ page }) => {
+  await page.goto("/products/hv-clt-140?with=bg-glulam")
+  const flow = page.locator("[data-sankey=gwp].sankey-flow")
+  await expect(flow).toBeVisible()
+  await expect(flow.locator(".sankey-link")).toHaveCount(4)
+  await expect(page.getByText("A band cannot be negative")).toBeVisible()
+  await expect(page.getByRole("img", { name: /Crosslam 140/ })).toBeVisible()
+})
+
+test("the flow chart is fully drawn when motion is reduced", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/products/hv-c30-089?with=mx-c30-441")
+  const flow = page.locator("[data-sankey=gwp].sankey-flow")
+  await expect(flow).toBeVisible()
+  await expect(flow).toHaveAttribute("data-motion", "instant")
+  const motion = await flow.evaluate((element) => getComputedStyle(element).animationName)
+  expect(motion).toBe("none")
+  await expect(flow.locator(".sankey-link")).toHaveCount(6)
+})
+
 test("the chosen indicators stay in the link", async ({ page }) => {
   await page.goto("/products/hv-c30-089?with=mx-c30-441")
   const ozone = page.getByRole("button", { name: "Ozone depletion" })

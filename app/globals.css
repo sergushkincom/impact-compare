@@ -102,6 +102,42 @@ html {
   }
 }
 
+/* Flow bands fade in with the rest of the comparison. Reduced motion shows them finished. */
+@keyframes sankey-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sankey-flow {
+  animation: sankey-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sankey-link,
+.sankey-node {
+  transition: fill-opacity 200ms ease-out, opacity 200ms ease-out;
+}
+
+.sankey-node:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sankey-flow,
+  .sankey-flow-static {
+    animation: none;
+  }
+
+  .sankey-link,
+  .sankey-node {
+    transition: none;
+  }
+}
+
 .radar-axis:focus-visible text {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
