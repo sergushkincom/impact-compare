@@ -156,7 +156,7 @@ function LinkedRadarTick(tick: Partial<LinkedTickProps>) {
       id={radarAxisId(metric)}
       role="button"
       tabIndex={0}
-      aria-label={meta.name}
+      aria-label={`${meta.name}, ${meta.short}`}
       aria-controls={absoluteRowId(metric)}
       aria-describedby={absoluteRowId(metric)}
       data-metric={metric}
