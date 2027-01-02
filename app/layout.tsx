@@ -18,6 +18,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
+  alternates: { canonical: "./" },
   title: {
     default: SHARE_TITLE,
     template: "%s · Relative",
